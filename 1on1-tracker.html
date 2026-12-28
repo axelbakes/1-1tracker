@@ -1780,9 +1780,15 @@
           <label class="form-label" for="memberNameInput">Full Name *</label>
           <input class="input" id="memberNameInput" required placeholder="e.g., Jordan Patel" autofocus>
         </div>
-        <div class="form-field">
-          <label class="form-label" for="memberRoleInput">Role / Specialty</label>
-          <input class="input" id="memberRoleInput" placeholder="e.g., Senior Site Reliability Engineer">
+        <div class="form-row">
+          <div class="form-field">
+            <label class="form-label" for="memberRoleInput">Role / Specialty</label>
+            <input class="input" id="memberRoleInput" placeholder="e.g., Senior Site Reliability Engineer">
+          </div>
+          <div class="form-field">
+            <label class="form-label" for="memberEmailInput">Email (for .ics invites)</label>
+            <input type="email" class="input" id="memberEmailInput" placeholder="jordan@company.com">
+          </div>
         </div>
         <div class="form-row">
           <div class="form-field">
@@ -1834,6 +1840,105 @@
       <div class="dialog-footer">
         <button type="button" class="btn" data-close-dialog="sessionDialog">Cancel</button>
         <button type="submit" class="btn btn-primary">Create Session</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- 1:1 Scheduler Helper (.ics Generator) Dialog -->
+  <dialog id="schedulerDialog" closedby="any" aria-labelledby="schedulerDialogTitle">
+    <form id="schedulerForm" method="dialog">
+      <div class="dialog-header">
+        <h1 class="dialog-title" id="schedulerDialogTitle">Schedule 1:1 (.ics Calendar Invite)</h1>
+        <button type="button" class="btn btn-ghost btn-icon sm" data-close-dialog="schedulerDialog" aria-label="Close">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="dialog-body">
+        <div class="form-row">
+          <div class="form-field">
+            <label class="form-label" for="schedMemberSelect">Team Member *</label>
+            <select class="select" id="schedMemberSelect" required></select>
+          </div>
+          <div class="form-field">
+            <label class="form-label" for="schedEmailInput">Attendee Email (optional)</label>
+            <input type="email" class="input" id="schedEmailInput" placeholder="teammate@company.com">
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label class="form-label" for="schedTitleInput">Event Title *</label>
+          <input class="input" id="schedTitleInput" required placeholder="1:1 — Jordan Patel">
+        </div>
+
+        <div class="form-row">
+          <div class="form-field">
+            <label class="form-label" for="schedDateInput">Date *</label>
+            <input type="date" class="input" id="schedDateInput" required>
+          </div>
+          <div class="form-field">
+            <label class="form-label" for="schedTimeInput">Start Time *</label>
+            <input type="time" class="input" id="schedTimeInput" value="10:00" required>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-field">
+            <label class="form-label" for="schedDurationSelect">Duration</label>
+            <select class="select" id="schedDurationSelect">
+              <option value="15">15 minutes</option>
+              <option value="30" selected>30 minutes</option>
+              <option value="45">45 minutes</option>
+              <option value="60">60 minutes</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label class="form-label" for="schedRecurrenceSelect">Recurrence</label>
+            <select class="select" id="schedRecurrenceSelect">
+              <option value="none">One-time (no repeat)</option>
+              <option value="weekly">Weekly</option>
+              <option value="biweekly" selected>Bi-weekly (every 2 weeks)</option>
+              <option value="triweekly">Every 3 weeks</option>
+              <option value="monthly">Monthly</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-field">
+            <label class="form-label" for="schedLocationInput">Location / Meeting Link</label>
+            <input class="input" id="schedLocationInput" placeholder="Microsoft Teams / Room 4B">
+          </div>
+          <div class="form-field">
+            <label class="form-label" for="schedReminderSelect">Reminder</label>
+            <select class="select" id="schedReminderSelect">
+              <option value="0">No reminder</option>
+              <option value="5">5 minutes before</option>
+              <option value="10">10 minutes before</option>
+              <option value="15" selected>15 minutes before</option>
+              <option value="30">30 minutes before</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-field">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+            <label class="form-label" for="schedAgendaInput">Agenda / Description</label>
+            <button type="button" class="btn btn-ghost btn-sm" id="schedRebuildAgendaBtn" style="padding:2px 6px;font-size:11.5px;">↻ Pull Pending Follow-Ups &amp; Queued Topics</button>
+          </div>
+          <textarea class="textarea" id="schedAgendaInput" rows="5" placeholder="Meeting agenda, carryover follow-ups, and discussion topics..."></textarea>
+        </div>
+
+        <label class="checkbox-label" style="font-size:12.5px;color:var(--text-secondary);">
+          <input type="checkbox" id="schedUpdateNextDate" checked>
+          <span>Also update this member's "Next Scheduled 1:1" date &amp; email</span>
+        </label>
+      </div>
+      <div class="dialog-footer">
+        <button type="button" class="btn" data-close-dialog="schedulerDialog">Cancel</button>
+        <button type="submit" class="btn btn-primary">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          Download .ics Invite
+        </button>
       </div>
     </form>
   </dialog>
@@ -2190,6 +2295,7 @@
             id: m.id || uid('m'),
             name: String(m.name || 'Unnamed'),
             role: String(m.role || ''),
+            email: String(m.email || ''),
             cadenceDays: Number(m.cadenceDays) || 14,
             nextMeetingDate: m.nextMeetingDate || '',
             notes: String(m.notes || ''),
@@ -3094,6 +3200,10 @@
                 <p class="page-subtitle">Pending follow-ups, unresolved blockers, and 1:1 cadence health across your team.</p>
               </div>
               <div class="page-actions">
+                <button type="button" class="btn" data-schedule-member="">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                  Schedule 1:1 (.ics)
+                </button>
                 <button type="button" class="btn btn-primary" data-action="add-member">
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
                   Add Team Member
@@ -3189,7 +3299,10 @@
                             <div style="font-weight:600;font-size:13px;">${escapeHtml(m.name)}</div>
                             <div style="font-size:12px;color:var(--cat-issues);">${last ? `${days} days since last 1:1 (${last})` : 'No 1:1 recorded yet'}</div>
                           </div>
-                          <button type="button" class="btn btn-sm" data-quick-start-1on1="${escapeHtml(m.id)}">Start 1:1</button>
+                          <div style="display:flex;align-items:center;gap:6px;">
+                            <button type="button" class="btn btn-sm" data-schedule-member="${escapeHtml(m.id)}" title="Download .ics calendar invite">Schedule .ics</button>
+                            <button type="button" class="btn btn-sm btn-primary" data-quick-start-1on1="${escapeHtml(m.id)}">Start 1:1</button>
+                          </div>
                         </div>
                       `;
                     }).join('')}
@@ -3717,6 +3830,10 @@
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
                   New 1:1 Session
                 </button>
+                <button type="button" class="btn" data-schedule-member="${escapeHtml(member.id)}" title="Generate .ics calendar invite for this team member">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                  Schedule .ics
+                </button>
                 <button type="button" class="btn" data-export-member-md="${escapeHtml(member.id)}" title="Export full history to Markdown">
                   Export .md
                 </button>
@@ -4094,6 +4211,7 @@
         document.getElementById('memberFormId').value = m ? m.id : '';
         document.getElementById('memberNameInput').value = m ? m.name : '';
         document.getElementById('memberRoleInput').value = m ? m.role : '';
+        document.getElementById('memberEmailInput').value = m ? (m.email || '') : '';
         document.getElementById('memberCadenceInput').value = String(m ? (m.cadenceDays || 14) : 14);
         document.getElementById('memberNextDateInput').value = m ? (m.nextMeetingDate || '') : '';
         document.getElementById('memberNotesInput').value = m ? (m.notes || '') : '';
@@ -4108,6 +4226,156 @@
         document.getElementById('sessionDateInput').value = todayISO();
         document.getElementById('sessionTitleInput').value = '';
         dialog.showModal();
+      }
+
+      /* ---- 1:1 Scheduler Helper (RFC 5545 .ics Generator) ---- */
+      function escapeIcsText(str) {
+        return String(str ?? '')
+          .replace(/\\/g, '\\\\')
+          .replace(/\r\n/g, '\n')
+          .replace(/\r/g, '\n')
+          .replace(/\n/g, '\\n')
+          .replace(/;/g, '\\;')
+          .replace(/,/g, '\\,');
+      }
+
+      function foldIcsLine(line) {
+        const maxLen = 73;
+        if (line.length <= maxLen) return line;
+        const parts = [];
+        let rest = line;
+        while (rest.length > maxLen) {
+          parts.push(rest.slice(0, maxLen));
+          rest = rest.slice(maxLen);
+        }
+        if (rest.length) parts.push(rest);
+        return parts.join('\r\n ');
+      }
+
+      function formatIcsLocalDateTime(dateISO, timeHHMM, addMinutes = 0) {
+        const [y, mo, d] = dateISO.split('-').map(Number);
+        const [h, mi] = (timeHHMM || '10:00').split(':').map(Number);
+        const dt = new Date(y, mo - 1, d, h || 0, (mi || 0) + addMinutes, 0);
+        const pad = n => String(n).padStart(2, '0');
+        return `${dt.getFullYear()}${pad(dt.getMonth() + 1)}${pad(dt.getDate())}T${pad(dt.getHours())}${pad(dt.getMinutes())}00`;
+      }
+
+      function formatIcsUtcStamp(dateObj = new Date()) {
+        const pad = n => String(n).padStart(2, '0');
+        return `${dateObj.getUTCFullYear()}${pad(dateObj.getUTCMonth() + 1)}${pad(dateObj.getUTCDate())}T${pad(dateObj.getUTCHours())}${pad(dateObj.getUTCMinutes())}${pad(dateObj.getUTCSeconds())}Z`;
+      }
+
+      function buildMemberAgendaText(member) {
+        if (!member) return '';
+        const openFUs = getMemberOpenFollowUps(member.id);
+        const queued = member.queuedTopics || [];
+        const lines = [];
+        if (openFUs.length) {
+          lines.push('Pending Follow-Ups:');
+          openFUs.forEach(e => {
+            const owner = e.followUpOwner === 'member' ? member.name.split(' ')[0] : 'Me';
+            const due = e.followUpDueDate ? ` (due ${e.followUpDueDate})` : '';
+            lines.push(`- [${owner}${due}] ${e.text}`);
+          });
+          lines.push('');
+        }
+        if (queued.length) {
+          lines.push('Discussion Topics:');
+          queued.forEach(q => lines.push(`- ${q.text}`));
+          lines.push('');
+        }
+        if (!lines.length) {
+          lines.push('Suggested 1:1 Flow:');
+          lines.push('- Check-in & wins');
+          lines.push('- Blockers, issues & support needed');
+          lines.push('- Priorities, career growth & takeaways');
+        }
+        return lines.join('\n').trim();
+      }
+
+      function buildIcsContent({ title, date, time, durationMin, recurrence, location, attendeeName, attendeeEmail, description, reminderMin }) {
+        const dtStart = formatIcsLocalDateTime(date, time, 0);
+        const dtEnd = formatIcsLocalDateTime(date, time, Number(durationMin) || 30);
+        const dtStamp = formatIcsUtcStamp(new Date());
+        const eventUid = `${uid('1on1')}-${Date.now()}@1on1-tracker.local`;
+
+        const rruleMap = {
+          weekly: 'FREQ=WEEKLY;INTERVAL=1',
+          biweekly: 'FREQ=WEEKLY;INTERVAL=2',
+          triweekly: 'FREQ=WEEKLY;INTERVAL=3',
+          monthly: 'FREQ=MONTHLY;INTERVAL=1'
+        };
+
+        const rawLines = [
+          'BEGIN:VCALENDAR',
+          'VERSION:2.0',
+          'PRODID:-//1on1 Tracker//Local Scheduler//EN',
+          'CALSCALE:GREGORIAN',
+          'METHOD:PUBLISH',
+          'BEGIN:VEVENT',
+          `UID:${eventUid}`,
+          `DTSTAMP:${dtStamp}`,
+          `DTSTART:${dtStart}`,
+          `DTEND:${dtEnd}`,
+          `SUMMARY:${escapeIcsText(title)}`
+        ];
+
+        if (description && description.trim()) {
+          rawLines.push(`DESCRIPTION:${escapeIcsText(description.trim())}`);
+        }
+        if (location && location.trim()) {
+          rawLines.push(`LOCATION:${escapeIcsText(location.trim())}`);
+        }
+        if (rruleMap[recurrence]) {
+          rawLines.push(`RRULE:${rruleMap[recurrence]}`);
+        }
+        if (attendeeEmail && attendeeEmail.trim()) {
+          const cn = escapeIcsText(attendeeName || attendeeEmail.trim());
+          rawLines.push(`ATTENDEE;CN=${cn};RSVP=TRUE:mailto:${attendeeEmail.trim()}`);
+        }
+        if (Number(reminderMin) > 0) {
+          rawLines.push('BEGIN:VALARM');
+          rawLines.push(`TRIGGER:-PT${Number(reminderMin)}M`);
+          rawLines.push('ACTION:DISPLAY');
+          rawLines.push(`DESCRIPTION:${escapeIcsText(title)}`);
+          rawLines.push('END:VALARM');
+        }
+
+        rawLines.push('END:VEVENT');
+        rawLines.push('END:VCALENDAR');
+
+        return rawLines.map(foldIcsLine).join('\r\n') + '\r\n';
+      }
+
+      function populateSchedulerForMember(memberId) {
+        const m = getMemberById(memberId);
+        if (!m) return;
+        document.getElementById('schedTitleInput').value = `1:1 — ${m.name}`;
+        document.getElementById('schedEmailInput').value = m.email || '';
+
+        const defaultDate = m.nextMeetingDate && m.nextMeetingDate >= todayISO()
+          ? m.nextMeetingDate
+          : addDaysISO(todayISO(), 1);
+        document.getElementById('schedDateInput').value = defaultDate;
+
+        const cadenceMap = { 7: 'weekly', 14: 'biweekly', 21: 'triweekly', 30: 'monthly' };
+        document.getElementById('schedRecurrenceSelect').value = cadenceMap[m.cadenceDays] || 'biweekly';
+        document.getElementById('schedAgendaInput').value = buildMemberAgendaText(m);
+      }
+
+      function openSchedulerDialog(memberId = null) {
+        const members = [...state.data.members].sort((a, b) => a.name.localeCompare(b.name));
+        if (!members.length) {
+          showToast('Add a team member first to schedule a 1:1.');
+          openMemberDialog();
+          return;
+        }
+        const select = document.getElementById('schedMemberSelect');
+        select.innerHTML = members.map(m => `<option value="${escapeHtml(m.id)}">${escapeHtml(m.name)}</option>`).join('');
+        const targetId = memberId && getMemberById(memberId) ? memberId : members[0].id;
+        select.value = targetId;
+        populateSchedulerForMember(targetId);
+        document.getElementById('schedulerDialog').showModal();
       }
 
       function openTopicDialog(topicId = null) {
@@ -4312,6 +4580,7 @@
           const payload = {
             name,
             role: document.getElementById('memberRoleInput').value.trim(),
+            email: document.getElementById('memberEmailInput').value.trim(),
             cadenceDays: Number(document.getElementById('memberCadenceInput').value) || 14,
             nextMeetingDate: document.getElementById('memberNextDateInput').value,
             notes: document.getElementById('memberNotesInput').value.trim()
@@ -4356,6 +4625,62 @@
           scheduleAutoSave();
           renderAll();
           showToast(`Created 1:1 session for ${date}`);
+        });
+
+        // Scheduler Form (.ics) interactions
+        document.getElementById('schedMemberSelect').addEventListener('change', (e) => {
+          populateSchedulerForMember(e.target.value);
+        });
+
+        document.getElementById('schedRebuildAgendaBtn').addEventListener('click', () => {
+          const m = getMemberById(document.getElementById('schedMemberSelect').value);
+          if (m) {
+            document.getElementById('schedAgendaInput').value = buildMemberAgendaText(m);
+            showToast('Refreshed agenda from pending follow-ups & queued topics');
+          }
+        });
+
+        document.getElementById('schedulerForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const memberId = document.getElementById('schedMemberSelect').value;
+          const m = getMemberById(memberId);
+          const title = document.getElementById('schedTitleInput').value.trim() || `1:1 — ${m?.name || 'Team Member'}`;
+          const date = document.getElementById('schedDateInput').value || todayISO();
+          const time = document.getElementById('schedTimeInput').value || '10:00';
+          const durationMin = Number(document.getElementById('schedDurationSelect').value) || 30;
+          const recurrence = document.getElementById('schedRecurrenceSelect').value || 'none';
+          const location = document.getElementById('schedLocationInput').value.trim();
+          const attendeeEmail = document.getElementById('schedEmailInput').value.trim();
+          const description = document.getElementById('schedAgendaInput').value.trim();
+          const reminderMin = Number(document.getElementById('schedReminderSelect').value) || 0;
+          const updateNext = document.getElementById('schedUpdateNextDate').checked;
+
+          const ics = buildIcsContent({
+            title,
+            date,
+            time,
+            durationMin,
+            recurrence,
+            location,
+            attendeeName: m?.name || '',
+            attendeeEmail,
+            description,
+            reminderMin
+          });
+
+          const slug = (m?.name || 'meeting').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+          const filename = `1on1-${slug}-${date}.ics`;
+          downloadFile(filename, ics, 'text/calendar;charset=utf-8');
+
+          if (updateNext && m) {
+            m.nextMeetingDate = date;
+            if (attendeeEmail) m.email = attendeeEmail;
+            scheduleAutoSave();
+            renderAll();
+          }
+
+          document.getElementById('schedulerDialog').close();
+          showToast(`Downloaded ${filename}`);
         });
 
         // Topic Form Submit
@@ -4525,6 +4850,9 @@
 
         const newSessionId = t.closest('[data-new-session]')?.dataset.newSession;
         if (newSessionId) return openSessionDialog(newSessionId);
+
+        const schedBtn = t.closest('[data-schedule-member]');
+        if (schedBtn) return openSchedulerDialog(schedBtn.dataset.scheduleMember || null);
 
         const quickStartId = t.closest('[data-quick-start-1on1]')?.dataset.quickStart1on1;
         if (quickStartId) {
