@@ -1907,8 +1907,8 @@
             <select class="select" id="schedMemberSelect" required></select>
           </div>
           <div class="form-field">
-            <label class="form-label" for="schedEmailInput">Attendee Email (optional)</label>
-            <input type="email" class="input" id="schedEmailInput" placeholder="teammate@company.com">
+            <label class="form-label" for="schedEmailInput">Attendee Email * <span style="font-weight:400;color:var(--text-muted)">(opens Outlook invite)</span></label>
+            <input type="email" class="input" id="schedEmailInput" required placeholder="teammate@company.com">
           </div>
         </div>
 
@@ -1939,23 +1939,6 @@
             </select>
           </div>
           <div class="form-field">
-            <label class="form-label" for="schedRecurrenceSelect">Recurrence</label>
-            <select class="select" id="schedRecurrenceSelect">
-              <option value="none">One-time (no repeat)</option>
-              <option value="weekly">Weekly</option>
-              <option value="biweekly" selected>Bi-weekly (every 2 weeks)</option>
-              <option value="triweekly">Every 3 weeks</option>
-              <option value="monthly">Monthly</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="form-row">
-          <div class="form-field">
-            <label class="form-label" for="schedLocationInput">Location / Meeting Link</label>
-            <input class="input" id="schedLocationInput" placeholder="Microsoft Teams / Room 4B">
-          </div>
-          <div class="form-field">
             <label class="form-label" for="schedReminderSelect">Reminder</label>
             <select class="select" id="schedReminderSelect">
               <option value="0">No reminder</option>
@@ -1965,6 +1948,11 @@
               <option value="30">30 minutes before</option>
             </select>
           </div>
+        </div>
+
+        <div class="form-field">
+          <label class="form-label" for="schedLocationInput">Location / Meeting Link</label>
+          <input class="input" id="schedLocationInput" placeholder="Microsoft Teams / Room 4B">
         </div>
 
         <div class="form-field">
@@ -4067,43 +4055,19 @@
                   </div>
                 </div>
 
-                <div class="form-row">
-                  <div class="form-field">
-                    <label class="form-label" for="adminIcsRecurrence">Default Recurrence</label>
-                    <select class="select" id="adminIcsRecurrence">
-                      <option value="match_cadence" ${ics.recurrence === 'match_cadence' ? 'selected' : ''}>Match member's 1:1 cadence</option>
-                      <option value="none" ${ics.recurrence === 'none' ? 'selected' : ''}>One-time (no repeat)</option>
-                      <option value="weekly" ${ics.recurrence === 'weekly' ? 'selected' : ''}>Weekly</option>
-                      <option value="biweekly" ${ics.recurrence === 'biweekly' ? 'selected' : ''}>Bi-weekly (every 2 weeks)</option>
-                      <option value="triweekly" ${ics.recurrence === 'triweekly' ? 'selected' : ''}>Every 3 weeks</option>
-                      <option value="monthly" ${ics.recurrence === 'monthly' ? 'selected' : ''}>Monthly</option>
-                    </select>
-                  </div>
-                  <div class="form-field">
-                    <label class="form-label" for="adminIcsReminder">Default Reminder</label>
-                    <select class="select" id="adminIcsReminder">
-                      <option value="0" ${ics.reminderMin === 0 ? 'selected' : ''}>No reminder</option>
-                      <option value="5" ${ics.reminderMin === 5 ? 'selected' : ''}>5 minutes before</option>
-                      <option value="10" ${ics.reminderMin === 10 ? 'selected' : ''}>10 minutes before</option>
-                      <option value="15" ${ics.reminderMin === 15 ? 'selected' : ''}>15 minutes before</option>
-                      <option value="30" ${ics.reminderMin === 30 ? 'selected' : ''}>30 minutes before</option>
-                    </select>
-                  </div>
-                </div>
-
-                <div class="form-row">
-                  <div class="form-field">
-                    <label class="form-label" for="adminIcsOrgName">Organizer Name (optional)</label>
-                    <input class="input" id="adminIcsOrgName" value="${escapeHtml(ics.organizerName)}" placeholder="Your Name">
-                  </div>
-                  <div class="form-field">
-                    <label class="form-label" for="adminIcsOrgEmail">Organizer Email (optional)</label>
-                    <input type="email" class="input" id="adminIcsOrgEmail" value="${escapeHtml(ics.organizerEmail)}" placeholder="you@company.com">
-                  </div>
+                <div class="form-field">
+                  <label class="form-label" for="adminIcsReminder">Default Reminder</label>
+                  <select class="select" id="adminIcsReminder">
+                    <option value="0" ${ics.reminderMin === 0 ? 'selected' : ''}>No reminder</option>
+                    <option value="5" ${ics.reminderMin === 5 ? 'selected' : ''}>5 minutes before</option>
+                    <option value="10" ${ics.reminderMin === 10 ? 'selected' : ''}>10 minutes before</option>
+                    <option value="15" ${ics.reminderMin === 15 ? 'selected' : ''}>15 minutes before</option>
+                    <option value="30" ${ics.reminderMin === 30 ? 'selected' : ''}>30 minutes before</option>
+                  </select>
                 </div>
 
                 <div class="form-field">
-                  <label class="form-label" for="adminIcsAgenda">Default Fallback Agenda <span style="font-weight:400;color:var(--text-muted)">(used when no pending follow-ups or queued topics exist)</span></label>
+                  <label class="form-label" for="adminIcsAgenda">Default Fallback Agenda <span style="font-weight:400;color:var(--text-muted)">(supports {name}, {role} — used when no pending follow-ups or queued topics exist)</span></label>
                   <textarea class="textarea" id="adminIcsAgenda" rows="4">${escapeHtml(ics.defaultAgenda)}</textarea>
                 </div>
 
@@ -4710,27 +4674,22 @@
         }
         if (!lines.length) {
           const fallbackAgenda = state.data?.settings?.icsDefaults?.defaultAgenda || DEFAULT_ICS_SETTINGS.defaultAgenda;
-          lines.push(fallbackAgenda);
+          const resolvedAgenda = fallbackAgenda
+            .replace(/\{name\}/gi, member.name)
+            .replace(/\{role\}/gi, member.role || '');
+          lines.push(resolvedAgenda);
         }
         return lines.join('\n').trim();
       }
 
-      function buildIcsContent({ title, date, time, durationMin, recurrence, location, attendeeName, attendeeEmail, description, reminderMin }) {
+      function buildIcsContent({ title, date, time, durationMin, location, attendeeName, attendeeEmail, description, reminderMin }) {
         const dtStart = formatIcsLocalDateTime(date, time, 0);
         const dtEnd = formatIcsLocalDateTime(date, time, Number(durationMin) || 30);
         const dtStamp = formatIcsUtcStamp(new Date());
         const eventUid = `${uid('1on1')}-${Date.now()}@1on1-tracker.local`;
 
-        const rruleMap = {
-          weekly: 'FREQ=WEEKLY;INTERVAL=1',
-          biweekly: 'FREQ=WEEKLY;INTERVAL=2',
-          triweekly: 'FREQ=WEEKLY;INTERVAL=3',
-          monthly: 'FREQ=MONTHLY;INTERVAL=1'
-        };
-
-        // METHOD:PUBLISH + X-MS-OLK-FORCEINSPECTOROPEN:TRUE + omitting ORGANIZER
-        // instructs Outlook Desktop to pop open an editable Meeting Inspector with
-        // the signed-in user as Organizer and the Send button ready to click.
+        // Single 1:1 meeting (no RRULE) with METHOD:PUBLISH, X-MS-OLK-FORCEINSPECTOROPEN:TRUE,
+        // ATTENDEE, and no ORGANIZER so Outlook Desktop pops open a sendable Meeting Invite window.
         const rawLines = [
           'BEGIN:VCALENDAR',
           'VERSION:2.0',
@@ -4750,6 +4709,7 @@
           'X-MICROSOFT-CDO-BUSYSTATUS:BUSY',
           'X-MICROSOFT-CDO-IMPORTANCE:1',
           'X-MICROSOFT-CDO-INTENDEDSTATUS:BUSY',
+          'X-MS-OLK-CONFTYPE:0',
           'X-MS-OLK-FORCEINSPECTOROPEN:TRUE',
           `SUMMARY:${escapeIcsText(title)}`
         ];
@@ -4759,9 +4719,6 @@
         }
         if (location && location.trim()) {
           rawLines.push(`LOCATION:${escapeIcsText(location.trim())}`);
-        }
-        if (rruleMap[recurrence]) {
-          rawLines.push(`RRULE:${rruleMap[recurrence]}`);
         }
         if (attendeeEmail && attendeeEmail.trim()) {
           const cn = escapeIcsText(attendeeName || attendeeEmail.trim());
@@ -4802,12 +4759,6 @@
           ? m.nextMeetingDate
           : addDaysISO(todayISO(), 1);
         document.getElementById('schedDateInput').value = defaultDate;
-
-        const cadenceMap = { 7: 'weekly', 14: 'biweekly', 21: 'triweekly', 30: 'monthly' };
-        const recVal = ics.recurrence === 'match_cadence'
-          ? (cadenceMap[m.cadenceDays] || 'biweekly')
-          : (ics.recurrence || 'biweekly');
-        document.getElementById('schedRecurrenceSelect').value = recVal;
         document.getElementById('schedAgendaInput').value = buildMemberAgendaText(m);
       }
 
@@ -5112,25 +5063,23 @@
           const date = document.getElementById('schedDateInput').value || todayISO();
           const time = document.getElementById('schedTimeInput').value || '10:00';
           const durationMin = Number(document.getElementById('schedDurationSelect').value) || 30;
-          const recurrence = document.getElementById('schedRecurrenceSelect').value || 'none';
           const location = document.getElementById('schedLocationInput').value.trim();
           const attendeeEmail = document.getElementById('schedEmailInput').value.trim();
-          const description = document.getElementById('schedAgendaInput').value.trim();
+          const rawDescription = document.getElementById('schedAgendaInput').value.trim();
+          const description = m
+            ? rawDescription.replace(/\{name\}/gi, m.name).replace(/\{role\}/gi, m.role || '')
+            : rawDescription;
           const reminderMin = Number(document.getElementById('schedReminderSelect').value) || 0;
           const updateNext = document.getElementById('schedUpdateNextDate').checked;
 
-          const icsDefaults = state.data?.settings?.icsDefaults || DEFAULT_ICS_SETTINGS;
           const ics = buildIcsContent({
             title,
             date,
             time,
             durationMin,
-            recurrence,
             location,
             attendeeName: m?.name || '',
             attendeeEmail,
-            organizerName: icsDefaults.organizerName || '',
-            organizerEmail: icsDefaults.organizerEmail || '',
             description,
             reminderMin
           });
@@ -5901,14 +5850,13 @@
         if (e.target.id === 'adminIcsForm') {
           e.preventDefault();
           state.data.settings.icsDefaults = {
+            ...DEFAULT_ICS_SETTINGS,
             titleTemplate: document.getElementById('adminIcsTitle').value.trim() || DEFAULT_ICS_SETTINGS.titleTemplate,
             location: document.getElementById('adminIcsLocation').value.trim(),
             startTime: document.getElementById('adminIcsStartTime').value || DEFAULT_ICS_SETTINGS.startTime,
             durationMin: Number(document.getElementById('adminIcsDuration').value) || 30,
-            recurrence: document.getElementById('adminIcsRecurrence').value || 'match_cadence',
+            recurrence: 'none',
             reminderMin: Number(document.getElementById('adminIcsReminder').value) || 0,
-            organizerName: document.getElementById('adminIcsOrgName').value.trim(),
-            organizerEmail: document.getElementById('adminIcsOrgEmail').value.trim(),
             defaultAgenda: document.getElementById('adminIcsAgenda').value.trim() || DEFAULT_ICS_SETTINGS.defaultAgenda
           };
           scheduleAutoSave();
