@@ -1778,6 +1778,58 @@
       .search-trigger { min-width: auto; }
       .search-trigger-text { display: none; }
     }
+    /* Prep Sheet & Print Styles */
+    .prep-sheet-body {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .prep-section {
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-elevated);
+    }
+
+    .prep-section-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin: 0 0 8px;
+    }
+
+    .prep-list {
+      margin: 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 13px;
+      color: var(--text-primary);
+    }
+
+    @media print {
+      body * { visibility: hidden !important; }
+      #prepDialog, #prepDialog * { visibility: visible !important; }
+      #prepDialog {
+        position: fixed !important;
+        inset: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        max-height: none !important;
+        border: none !important;
+        box-shadow: none !important;
+        background: #ffffff !important;
+        color: #11141d !important;
+        margin: 0 !important;
+      }
+      #prepDialog .dialog-body { max-height: none !important; overflow: visible !important; }
+      #prepDialog .dialog-footer, #prepDialog [data-close-dialog] { display: none !important; }
+      #prepDialog .prep-section { background: #ffffff !important; border-color: #d9dde7 !important; break-inside: avoid; }
+    }
   </style>
 </head>
 <body>
@@ -1845,10 +1897,15 @@
       </div>
 
       <div class="topbar-right">
-        <button type="button" class="search-trigger" id="globalSearchBtn" title="Global Search (Ctrl+K)" style="display:none">
+        <button type="button" class="btn btn-sm" id="quickCaptureBtn" title="Quick Capture Note (Ctrl+J)" style="display:none;white-space:nowrap;">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>
+          Quick Note
+        </button>
+
+        <button type="button" class="search-trigger" id="globalSearchBtn" title="Global Search (Ctrl+K)" style="display:none;min-width:155px;">
           <span class="search-trigger-left">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-            <span class="search-trigger-text">Search notes, people...</span>
+            <span class="search-trigger-text">Search...</span>
           </span>
           <kbd>Ctrl+K</kbd>
         </button>
@@ -1883,8 +1940,9 @@
     <main class="main-area" id="mainArea"></main>
   </div>
 
-  <!-- Hidden file input for JSON import fallback -->
+  <!-- Hidden file inputs for JSON import & smart merge -->
   <input type="file" id="fallbackImportInput" accept=".json,application/json" style="display:none">
+  <input type="file" id="mergeJsonInput" accept=".json,application/json" style="display:none">
 
   <!-- ========================================================================
        Native Modal Dialogs
@@ -1967,9 +2025,19 @@
           <label class="form-label" for="sessionDateInput">Meeting Date *</label>
           <input type="date" class="input" id="sessionDateInput" required autofocus>
         </div>
-        <div class="form-field" style="margin-bottom:0">
+        <div class="form-field">
           <label class="form-label" for="sessionTitleInput">Session Focus / Label (optional)</label>
           <input class="input" id="sessionTitleInput" placeholder="e.g., Q4 Career Check-in, Post-Incident Debrief">
+        </div>
+        <div class="form-field" style="margin-bottom:0">
+          <label class="form-label" for="sessionTemplateSelect">Session Template</label>
+          <select class="select" id="sessionTemplateSelect">
+            <option value="blank" selected>Blank Session (no starter notes)</option>
+            <option value="standard">Standard Technical 1:1 (Check-in, Wins, Blockers, Takeaways)</option>
+            <option value="career">Quarterly Career &amp; Growth Check-In</option>
+            <option value="coop">Co-op Mid-Term / Final Review</option>
+            <option value="debrief">Post-Incident / Project Debrief</option>
+          </select>
         </div>
       </div>
       <div class="dialog-footer">
@@ -2159,6 +2227,87 @@
       <div style="display:flex;gap:8px;">
         <button type="button" class="btn" id="reviewCopyBtn">Copy Markdown</button>
         <button type="button" class="btn btn-primary" id="reviewDownloadBtn">Download .md</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Global Quick-Capture Dialog (Ctrl+J) -->
+  <dialog id="quickCaptureDialog" closedby="any" aria-labelledby="quickCaptureTitle">
+    <form id="quickCaptureForm" method="dialog">
+      <div class="dialog-header">
+        <h1 class="dialog-title" id="quickCaptureTitle">Quick Capture Note</h1>
+        <button type="button" class="btn btn-ghost btn-icon sm" data-close-dialog="quickCaptureDialog" aria-label="Close">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="dialog-body">
+        <div class="form-row">
+          <div class="form-field">
+            <label class="form-label" for="qcMemberSelect">Team Member *</label>
+            <select class="select" id="qcMemberSelect" required></select>
+          </div>
+          <div class="form-field">
+            <label class="form-label" for="qcDestSelect">Save To</label>
+            <select class="select" id="qcDestSelect">
+              <option value="scratchpad" selected>Pin to Next 1:1 Scratchpad</option>
+              <option value="today_1on1">Log Directly to Today's 1:1</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="qcEntryOptions" style="display:none;margin-bottom:12px;">
+          <div class="form-row">
+            <div class="form-field" style="margin-bottom:8px;">
+              <label class="form-label" for="qcCategorySelect">Category</label>
+              <select class="select" id="qcCategorySelect">
+                <option value="wins" selected>Wins (Kudos / Milestone)</option>
+                <option value="chat">Chat</option>
+                <option value="blockers">Blockers</option>
+                <option value="issues">Issues</option>
+                <option value="takeaways">Takeaways</option>
+              </select>
+            </div>
+            <div class="form-field" style="margin-bottom:8px;justify-content:flex-end;">
+              <div style="display:flex;gap:14px;padding-bottom:8px;flex-wrap:wrap;">
+                <label class="checkbox-label" style="font-size:12.5px;">
+                  <input type="checkbox" id="qcFollowUp">
+                  <span>Follow-Up</span>
+                </label>
+                <label class="checkbox-label" style="font-size:12.5px;">
+                  <input type="checkbox" id="qcPrivate">
+                  <span>Supervisor Only</span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-field" style="margin-bottom:0">
+          <label class="form-label" for="qcTextInput">Note / Thought * <span style="font-weight:400;color:var(--text-muted)">(supports #tags · Ctrl+Enter to save)</span></label>
+          <textarea class="textarea" id="qcTextInput" rows="3" required placeholder="e.g., Crushed the prod failover cleanly #kudos #oncall" autofocus></textarea>
+        </div>
+      </div>
+      <div class="dialog-footer">
+        <button type="button" class="btn" data-close-dialog="quickCaptureDialog">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save Note</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- 1:1 Prep Sheet Dialog (Glanceable + Print/PDF) -->
+  <dialog id="prepDialog" class="review-dialog" closedby="any" aria-labelledby="prepDialogTitle">
+    <div class="dialog-header">
+      <h1 class="dialog-title" id="prepDialogTitle">1:1 Prep Sheet</h1>
+      <button type="button" class="btn btn-ghost btn-icon sm" data-close-dialog="prepDialog" aria-label="Close">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="dialog-body" id="prepDialogBody"></div>
+    <div class="dialog-footer" style="justify-content:space-between;">
+      <button type="button" class="btn" data-close-dialog="prepDialog">Close</button>
+      <div style="display:flex;gap:8px;">
+        <button type="button" class="btn" id="prepCopyBtn">Copy Markdown</button>
+        <button type="button" class="btn btn-primary" id="prepPrintBtn">Print / Save PDF</button>
       </div>
     </div>
   </dialog>
@@ -2626,6 +2775,8 @@
         saveBtn.style.display = active ? 'inline-flex' : 'none';
         backupBtn.style.display = active ? 'inline-flex' : 'none';
         searchBtn.style.display = active ? 'inline-flex' : 'none';
+        const qcBtn = document.getElementById('quickCaptureBtn');
+        if (qcBtn) qcBtn.style.display = active ? 'inline-flex' : 'none';
 
         pill.classList.toggle('fallback', state.mode === 'fallback');
         dot.className = 'storage-dot ' + state.saveState;
@@ -2823,6 +2974,86 @@
         reader.readAsText(file);
       }
 
+      function mergeJsonFile(file) {
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const incoming = normalizeDatabase(JSON.parse(String(reader.result || '{}')));
+            if (!state.data) {
+              state.data = incoming;
+              scheduleAutoSave();
+              renderAll();
+              showToast(`Loaded ${file.name}`);
+              return;
+            }
+            const added = { members: 0, meetings: 0, entries: 0, vibes: 0, topics: 0 };
+
+            // Merge members by ID (combine sub-arrays without dropping items)
+            const memberMap = new Map(state.data.members.map(m => [m.id, m]));
+            incoming.members.forEach(im => {
+              const cur = memberMap.get(im.id);
+              if (!cur) {
+                state.data.members.push(im);
+                memberMap.set(im.id, im);
+                added.members++;
+              } else {
+                const mergeById = (a, b) => {
+                  const seen = new Set((a || []).map(x => x.id));
+                  const out = [...(a || [])];
+                  (b || []).forEach(x => { if (!seen.has(x.id)) { seen.add(x.id); out.push(x); } });
+                  return out;
+                };
+                cur.goals = mergeById(cur.goals, im.goals);
+                cur.scratchpad = mergeById(cur.scratchpad, im.scratchpad);
+                cur.queuedTopics = mergeById(cur.queuedTopics, im.queuedTopics);
+                cur.usedTopicIds = Array.from(new Set([...(cur.usedTopicIds || []), ...(im.usedTopicIds || [])]));
+                if (!cur.email && im.email) cur.email = im.email;
+                if (!cur.startDate && im.startDate) cur.startDate = im.startDate;
+                if (!cur.endDate && im.endDate) cur.endDate = im.endDate;
+              }
+            });
+
+            // Merge meetings by ID
+            const mtgIds = new Set(state.data.meetings.map(x => x.id));
+            incoming.meetings.forEach(im => {
+              if (!mtgIds.has(im.id)) { state.data.meetings.push(im); mtgIds.add(im.id); added.meetings++; }
+            });
+
+            // Merge entries by ID (keep newer updatedAt if exists)
+            const entryMap = new Map(state.data.entries.map(x => [x.id, x]));
+            incoming.entries.forEach(ie => {
+              const cur = entryMap.get(ie.id);
+              if (!cur) {
+                state.data.entries.push(ie);
+                entryMap.set(ie.id, ie);
+                added.entries++;
+              } else if ((ie.updatedAt || '') > (cur.updatedAt || '')) {
+                Object.assign(cur, ie);
+              }
+            });
+
+            // Merge vibes by ID
+            const vibeIds = new Set((state.data.vibes || []).map(x => x.id));
+            incoming.vibes.forEach(iv => {
+              if (!vibeIds.has(iv.id)) { state.data.vibes.push(iv); vibeIds.add(iv.id); added.vibes++; }
+            });
+
+            // Merge topics by ID
+            const topicIds = new Set(state.data.topics.map(x => x.id));
+            incoming.topics.forEach(it => {
+              if (!topicIds.has(it.id)) { state.data.topics.push(it); topicIds.add(it.id); added.topics++; }
+            });
+
+            scheduleAutoSave();
+            renderAll();
+            showToast(`Merged ${file.name}: +${added.members} members, +${added.meetings} 1:1s, +${added.entries} notes, +${added.vibes} vibes`);
+          } catch {
+            showToast('Could not merge: invalid JSON file.');
+          }
+        };
+        reader.readAsText(file);
+      }
+
       function downloadFile(filename, content, mimeType = 'application/json') {
         const blob = new Blob([content], { type: mimeType });
         const url = URL.createObjectURL(blob);
@@ -2925,6 +3156,92 @@
         const rem = months % 12;
         if (yrs === 0) return `${rem}m tenure`;
         return rem === 0 ? `${yrs}y tenure` : `${yrs}y ${rem}m tenure`;
+      }
+
+      const SESSION_TEMPLATES = {
+        standard: [
+          { category: 'chat', text: 'Check-in & energy level: ' },
+          { category: 'wins', text: 'Recent wins & highlights: ' },
+          { category: 'blockers', text: 'Blockers or support needed from me: ' },
+          { category: 'takeaways', text: 'Key takeaways & next steps: ' }
+        ],
+        career: [
+          { category: 'chat', text: 'Career trajectory & role satisfaction: ' },
+          { category: 'wins', text: 'Growth milestones achieved this quarter: ' },
+          { category: 'issues', text: 'Skill gaps, stretch opportunities, or training needed: ' },
+          { category: 'takeaways', text: 'Next-quarter growth commitments: ' }
+        ],
+        coop: [
+          { category: 'wins', text: 'Key co-op deliverables & technical impact so far: ' },
+          { category: 'chat', text: 'Learning experience, mentorship & team fit: ' },
+          { category: 'issues', text: 'Coaching feedback & areas to level up: ' },
+          { category: 'takeaways', text: 'Remaining term goals & handoff plan: ' }
+        ],
+        debrief: [
+          { category: 'wins', text: 'What went well during the incident/project: ' },
+          { category: 'issues', text: 'Systemic gaps, tooling friction, or root causes: ' },
+          { category: 'blockers', text: 'Dependencies or escalations still open: ' },
+          { category: 'takeaways', text: 'Permanent fixes & follow-up owners: ' }
+        ]
+      };
+
+      function getBurnoutRadarAlerts() {
+        const alerts = [];
+        getActiveMembers().forEach(m => {
+          const vibes = getMemberVibes(m.id);
+          if (!vibes.length) return;
+          const latest = vibes[0];
+          const prev = vibes[1] || null;
+
+          if (latest.score === 1) {
+            alerts.push({
+              member: m,
+              severity: 'high',
+              reason: `Latest vibe is Struggling (1/5) on ${latest.date}`
+            });
+          } else if (prev && latest.score <= 2 && prev.score <= 2) {
+            alerts.push({
+              member: m,
+              severity: 'high',
+              reason: `Sustained low vibe (${prev.score}/5 → ${latest.score}/5 across last 2 check-ins)`
+            });
+          } else if (prev && (prev.score - latest.score) >= 2) {
+            alerts.push({
+              member: m,
+              severity: 'warn',
+              reason: `Sharp vibe drop: ${VIBE_MAP[prev.score]?.label} (${prev.score}) → ${VIBE_MAP[latest.score]?.label} (${latest.score}) on ${latest.date}`
+            });
+          }
+        });
+        return alerts.sort((a, b) => (a.severity === 'high' ? 0 : 1) - (b.severity === 'high' ? 0 : 1));
+      }
+
+      function buildTeamWinsDigestMarkdown(ym) {
+        const wins = state.data.entries
+          .filter(e => e.category === 'wins' && !e.private && (e.date || '').startsWith(ym))
+          .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+        const byMember = new Map();
+        wins.forEach(e => {
+          const name = getMemberById(e.memberId)?.name || 'Team Member';
+          if (!byMember.has(name)) byMember.set(name, []);
+          byMember.get(name).push(e);
+        });
+
+        const lines = [
+          `# Team Wins & Highlights — ${formatMonthLabel(ym, true)}`,
+          `_${wins.length} win${wins.length === 1 ? '' : 's'} across ${byMember.size} team member${byMember.size === 1 ? '' : 's'}_`,
+          ''
+        ];
+        if (!wins.length) {
+          lines.push('- No public wins logged in this month.');
+        } else {
+          for (const [name, list] of byMember.entries()) {
+            lines.push(`## ${name}`);
+            list.forEach(e => lines.push(`- **${e.date}:** ${e.text}`));
+            lines.push('');
+          }
+        }
+        return lines.join('\n').trim();
       }
 
       function getUpcomingMilestones(daysAhead = 30) {
@@ -3654,6 +3971,32 @@
                     </section>
                   `;
                 })()}
+                ${(() => {
+                  const radar = getBurnoutRadarAlerts();
+                  if (!radar.length) return '';
+                  return `
+                    <section class="card" style="border-color:var(--cat-blockers-border);">
+                      <div class="card-header">
+                        <h2 class="card-title" style="color:var(--cat-blockers);">
+                          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                          Burnout &amp; Vibe-Drop Radar
+                        </h2>
+                        <span class="nav-badge danger">${radar.length}</span>
+                      </div>
+                      <div class="carryover-list">
+                        ${radar.map(a => `
+                          <div class="carryover-item" style="align-items:center;">
+                            <div>
+                              <button type="button" class="btn btn-ghost btn-sm" style="padding:0;font-weight:600;color:var(--text-primary);" data-select-member="${escapeHtml(a.member.id)}">${escapeHtml(a.member.name)}</button>
+                              <div style="font-size:12px;color:${a.severity === 'high' ? 'var(--cat-blockers)' : 'var(--cat-issues)'};">${escapeHtml(a.reason)}</div>
+                            </div>
+                            <button type="button" class="btn btn-sm" data-select-member="${escapeHtml(a.member.id)}">Check In</button>
+                          </div>
+                        `).join('')}
+                      </div>
+                    </section>
+                  `;
+                })()}
               </div>
             </div>
 
@@ -3895,6 +4238,9 @@
                 <button type="button" class="btn btn-sm" data-report-month="${escapeHtml(shiftMonthISO(ym, -1))}" title="Previous month">← Prev</button>
                 <input type="month" class="input" id="reportMonthPicker" value="${escapeHtml(ym)}" style="width:152px;padding:5px 9px;font-size:12.5px;font-family:var(--font-mono);">
                 <button type="button" class="btn btn-sm" data-report-month="${escapeHtml(shiftMonthISO(ym, 1))}" title="Next month">Next →</button>
+                <button type="button" class="btn btn-sm" id="copyTeamWinsBtn" title="Copy all non-private team Wins for this month as Markdown">
+                  Copy Team Wins (.md)
+                </button>
                 <button type="button" class="btn btn-primary btn-sm" id="exportMonthlyReportBtn">
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                   Export Report .md
@@ -4020,6 +4366,34 @@
                 </div>
               </section>
             </div>
+
+            <!-- Burnout & Vibe-Drop Radar (shown when alerts exist) -->
+            ${(() => {
+              const radar = getBurnoutRadarAlerts();
+              if (!radar.length) return '';
+              return `
+                <section class="card" style="margin-bottom:18px;border-color:var(--cat-blockers-border);">
+                  <div class="card-header">
+                    <h2 class="card-title" style="color:var(--cat-blockers);">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                      Burnout &amp; Vibe-Drop Radar
+                    </h2>
+                    <span class="nav-badge danger">${radar.length}</span>
+                  </div>
+                  <div class="carryover-list">
+                    ${radar.map(a => `
+                      <div class="carryover-item" style="align-items:center;">
+                        <div>
+                          <button type="button" class="btn btn-ghost btn-sm" style="padding:0;font-weight:600;color:var(--text-primary);" data-select-member="${escapeHtml(a.member.id)}">${escapeHtml(a.member.name)}</button>
+                          <span style="font-size:12.5px;color:${a.severity === 'high' ? 'var(--cat-blockers)' : 'var(--cat-issues)'};margin-left:8px;">${escapeHtml(a.reason)}</span>
+                        </div>
+                        <button type="button" class="btn btn-sm" data-select-member="${escapeHtml(a.member.id)}">Open Workspace</button>
+                      </div>
+                    `).join('')}
+                  </div>
+                </section>
+              `;
+            })()}
 
             <!-- Per-Member Monthly Vibes & Health Matrix -->
             <section class="card" style="margin-bottom:18px;">
@@ -4463,7 +4837,8 @@
                 <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
                   <div style="display:flex;gap:8px;flex-wrap:wrap;">
                     <button type="button" class="btn btn-sm" id="adminSwitchFileBtn">Switch / Link .json File</button>
-                    <button type="button" class="btn btn-sm" id="adminImportJsonBtn">Import JSON File</button>
+                    <button type="button" class="btn btn-sm" id="adminImportJsonBtn">Import (Replace) JSON</button>
+                    <button type="button" class="btn btn-sm" id="adminMergeJsonBtn" title="Non-destructively merge another JSON file (e.g., OneDrive conflict copy) by ID">Merge JSON File</button>
                     <button type="button" class="btn btn-sm" id="adminExportAllBtn">Download Snapshot Backup</button>
                   </div>
                   <button type="button" class="btn btn-danger btn-sm" id="adminClearDataBtn">Clear All Members &amp; Notes</button>
@@ -4534,6 +4909,11 @@
                 ` : `
                   <button type="button" class="btn btn-primary" data-restore-member="${escapeHtml(member.id)}">Restore to Active Team</button>
                 `}
+                ${!member.archived ? `
+                  <button type="button" class="btn" data-open-prep="${escapeHtml(member.id)}" title="Open a glanceable, printable 1:1 Prep Sheet">
+                    Prep Sheet
+                  </button>
+                ` : ''}
                 <button type="button" class="btn" data-open-review="${escapeHtml(member.id)}" title="Generate a Performance Review or Co-op Evaluation Brief">
                   Review Brief
                 </button>
@@ -5114,6 +5494,8 @@
         document.getElementById('sessionMemberId').value = memberId;
         document.getElementById('sessionDateInput').value = todayISO();
         document.getElementById('sessionTitleInput').value = '';
+        const tplSel = document.getElementById('sessionTemplateSelect');
+        if (tplSel) tplSel.value = 'blank';
         dialog.showModal();
       }
 
@@ -5406,6 +5788,182 @@
         document.getElementById('reviewDialog').showModal();
       }
 
+      /* ---- Global Quick-Capture (Ctrl+J) ---- */
+      function openQuickCaptureDialog(preferredMemberId = null) {
+        if (state.mode === 'welcome' || !state.data) {
+          showToast('Open or create a data file first.');
+          return;
+        }
+        const activeMembers = getActiveMembers();
+        if (!activeMembers.length) {
+          showToast('Add an active team member first to capture a note.');
+          openMemberDialog();
+          return;
+        }
+        const sel = document.getElementById('qcMemberSelect');
+        sel.innerHTML = activeMembers.map(m =>
+          `<option value="${escapeHtml(m.id)}">${escapeHtml(m.name)}${m.role ? ` — ${escapeHtml(m.role)}` : ''}</option>`
+        ).join('');
+        const targetId = preferredMemberId
+          || (state.view === 'member' && isMemberActive(state.selectedMemberId) ? state.selectedMemberId : activeMembers[0].id);
+        if (activeMembers.some(m => m.id === targetId)) sel.value = targetId;
+
+        document.getElementById('qcDestSelect').value = 'scratchpad';
+        document.getElementById('qcEntryOptions').style.display = 'none';
+        document.getElementById('qcCategorySelect').value = 'wins';
+        document.getElementById('qcFollowUp').checked = false;
+        document.getElementById('qcPrivate').checked = false;
+        document.getElementById('qcTextInput').value = '';
+        document.getElementById('quickCaptureDialog').showModal();
+        setTimeout(() => document.getElementById('qcTextInput').focus(), 20);
+      }
+
+      /* ---- 1:1 Prep Sheet (Glanceable + Print/PDF) ---- */
+      let currentPrepMemberId = null;
+
+      function getPrepSheetData(memberId) {
+        const m = getMemberById(memberId);
+        if (!m) return null;
+        const vibes = getMemberVibes(m.id);
+        const latestVibe = vibes[0] || null;
+        const scratchpad = Array.isArray(m.scratchpad) ? m.scratchpad : [];
+        const openFollowUps = getMemberOpenFollowUps(m.id);
+        const queuedTopics = Array.isArray(m.queuedTopics) ? m.queuedTopics : [];
+        const activeGoals = (Array.isArray(m.goals) ? m.goals : []).filter(g => g.status !== 'done');
+        const meetings = getMemberMeetings(m.id);
+        const lastMeeting = meetings[0] || null;
+        const lastTakeaways = lastMeeting
+          ? state.data.entries.filter(e => e.meetingId === lastMeeting.id && e.category === 'takeaways')
+          : [];
+        return { m, latestVibe, scratchpad, openFollowUps, queuedTopics, activeGoals, lastMeeting, lastTakeaways };
+      }
+
+      function buildPrepSheetMarkdown(memberId) {
+        const d = getPrepSheetData(memberId);
+        if (!d) return '';
+        const { m, latestVibe, scratchpad, openFollowUps, queuedTopics, activeGoals, lastMeeting, lastTakeaways } = d;
+        const lines = [];
+        lines.push(`# 1:1 Prep Sheet — ${m.name}`);
+        const meta = [];
+        if (m.role) meta.push(`Role: ${m.role}`);
+        if (m.nextMeetingDate) meta.push(`Next 1:1: ${m.nextMeetingDate}`);
+        if (latestVibe) meta.push(`Latest Vibe: ${VIBE_MAP[latestVibe.score]?.label || latestVibe.score} (${latestVibe.score}/5 on ${latestVibe.date})`);
+        if (meta.length) lines.push(meta.join(' · '));
+        lines.push('');
+
+        lines.push('## Pinned Scratchpad');
+        if (scratchpad.length) {
+          scratchpad.forEach(s => lines.push(`- ${s.text}`));
+        } else {
+          lines.push('_None pinned._');
+        }
+        lines.push('');
+
+        lines.push(`## Pending Follow-Ups (${openFollowUps.length})`);
+        if (openFollowUps.length) {
+          openFollowUps.forEach(e => {
+            const owner = e.followUpOwner === 'member' ? m.name : 'Me';
+            const due = e.followUpDueDate ? ` (due ${e.followUpDueDate}${isOverdue(e) ? ' — OVERDUE' : ''})` : '';
+            lines.push(`- [ ] **[${owner}]** ${e.text}${due}`);
+          });
+        } else {
+          lines.push('_All caught up._');
+        }
+        lines.push('');
+
+        lines.push(`## Queued Discussion Topics (${queuedTopics.length})`);
+        if (queuedTopics.length) {
+          queuedTopics.forEach(q => lines.push(`- ${q.prompt}${q.theme ? ` _(${q.theme})_` : ''}`));
+        } else {
+          lines.push('_No topics queued._');
+        }
+        lines.push('');
+
+        lines.push(`## Active Goals & Career Growth (${activeGoals.length})`);
+        if (activeGoals.length) {
+          activeGoals.forEach(g => {
+            const status = g.status === 'at_risk' ? 'At Risk' : 'In Progress';
+            const target = g.targetDate ? ` (target ${g.targetDate})` : '';
+            lines.push(`- **[${status}]** ${g.title}${target}`);
+          });
+        } else {
+          lines.push('_No active goals recorded._');
+        }
+        lines.push('');
+
+        lines.push(`## Last 1:1 Takeaways${lastMeeting ? ` (${lastMeeting.date})` : ''}`);
+        if (lastTakeaways.length) {
+          lastTakeaways.forEach(e => lines.push(`- ${e.text}`));
+        } else {
+          lines.push('_No takeaways recorded in the last 1:1._');
+        }
+
+        return lines.join('\n');
+      }
+
+      function openPrepDialog(memberId) {
+        const d = getPrepSheetData(memberId);
+        if (!d) return;
+        currentPrepMemberId = memberId;
+        const { m, latestVibe, scratchpad, openFollowUps, queuedTopics, activeGoals, lastMeeting, lastTakeaways } = d;
+        document.getElementById('prepDialogTitle').textContent = `1:1 Prep Sheet — ${m.name}`;
+
+        const vibeHtml = latestVibe
+          ? `<span class="vibe-pill vibe-${latestVibe.score}">${VIBE_MAP[latestVibe.score]?.icon || ''} ${escapeHtml(VIBE_MAP[latestVibe.score]?.label || '')} (${latestVibe.score}/5 · ${escapeHtml(latestVibe.date)})</span>`
+          : `<span class="badge">No vibe logged yet</span>`;
+
+        document.getElementById('prepDialogBody').innerHTML = `
+          <div class="prep-sheet-body">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding-bottom:6px;border-bottom:1px solid var(--border-subtle);">
+              <div style="font-size:13px;color:var(--text-secondary);">
+                <strong>${escapeHtml(m.name)}</strong>${m.role ? ` · ${escapeHtml(m.role)}` : ''}${m.nextMeetingDate ? ` · Next 1:1: <strong>${escapeHtml(formatDateShort(m.nextMeetingDate))}</strong>` : ''}
+              </div>
+              <div>${vibeHtml}</div>
+            </div>
+
+            <div class="prep-section">
+              <div class="prep-section-title">Pinned Scratchpad (${scratchpad.length})</div>
+              ${scratchpad.length
+                ? `<ul class="prep-list">${scratchpad.map(s => `<li>${escapeHtml(s.text)}</li>`).join('')}</ul>`
+                : `<div style="font-size:12.5px;color:var(--text-muted)">No mid-week thoughts pinned.</div>`}
+            </div>
+
+            <div class="prep-section">
+              <div class="prep-section-title">Pending Follow-Ups (${openFollowUps.length})</div>
+              ${openFollowUps.length
+                ? `<ul class="prep-list">${openFollowUps.map(e => {
+                    const owner = e.followUpOwner === 'member' ? m.name : 'Me';
+                    const overdue = isOverdue(e);
+                    return `<li><strong>[${escapeHtml(owner)}]</strong> ${escapeHtml(e.text)}${e.followUpDueDate ? ` <span style="color:${overdue ? 'var(--danger)' : 'var(--text-muted)'};font-size:12px;">(${overdue ? 'Overdue: ' : 'Due: '}${escapeHtml(e.followUpDueDate)})</span>` : ''}</li>`;
+                  }).join('')}</ul>`
+                : `<div style="font-size:12.5px;color:var(--text-muted)">All caught up — no pending follow-ups.</div>`}
+            </div>
+
+            <div class="prep-section">
+              <div class="prep-section-title">Queued Discussion Topics (${queuedTopics.length})</div>
+              ${queuedTopics.length
+                ? `<ul class="prep-list">${queuedTopics.map(q => `<li>${escapeHtml(q.prompt)}${q.theme ? ` <span style="color:var(--text-muted);font-size:12px;">(${escapeHtml(q.theme)})</span>` : ''}</li>`).join('')}</ul>`
+                : `<div style="font-size:12.5px;color:var(--text-muted)">No topics queued for this session.</div>`}
+            </div>
+
+            <div class="prep-section">
+              <div class="prep-section-title">Active Goals &amp; Career Growth (${activeGoals.length})</div>
+              ${activeGoals.length
+                ? `<ul class="prep-list">${activeGoals.map(g => `<li><span class="goal-status-badge ${g.status === 'at_risk' ? 'at_risk' : 'in_progress'}" style="margin-right:6px;">${g.status === 'at_risk' ? 'At Risk' : 'In Progress'}</span>${escapeHtml(g.title)}${g.targetDate ? ` <span style="color:var(--text-muted);font-size:12px;">(Target: ${escapeHtml(g.targetDate)})</span>` : ''}</li>`).join('')}</ul>`
+                : `<div style="font-size:12.5px;color:var(--text-muted)">No active goals recorded.</div>`}
+            </div>
+
+            <div class="prep-section">
+              <div class="prep-section-title">Last 1:1 Takeaways${lastMeeting ? ` (${escapeHtml(lastMeeting.date)})` : ''}</div>
+              ${lastTakeaways.length
+                ? `<ul class="prep-list">${lastTakeaways.map(e => `<li>${escapeHtml(e.text)}</li>`).join('')}</ul>`
+                : `<div style="font-size:12.5px;color:var(--text-muted)">No takeaways from the previous 1:1.</div>`}
+            </div>
+          </div>
+        `;
+        document.getElementById('prepDialog').showModal();
+      }
+
       function openTopicDialog(topicId = null) {
         const dialog = document.getElementById('topicDialog');
         const select = document.getElementById('topicThemeSelect');
@@ -5576,6 +6134,7 @@
         document.getElementById('manualSaveBtn').addEventListener('click', () => writeDatabaseToFile(true));
         document.getElementById('switchFileBtn').addEventListener('click', openStorageDialog);
         document.getElementById('backupBtn').addEventListener('click', downloadSnapshotBackup);
+        document.getElementById('quickCaptureBtn').addEventListener('click', () => openQuickCaptureDialog());
         document.getElementById('globalSearchBtn').addEventListener('click', openGlobalSearch);
 
         // Mobile sidebar toggle
@@ -5587,10 +6146,15 @@
           document.getElementById('sidebar').classList.remove('open');
         });
 
-        // Fallback JSON import input
+        // Fallback JSON import input & Smart Merge JSON input
         document.getElementById('fallbackImportInput').addEventListener('change', (e) => {
           const file = e.target.files?.[0];
           if (file) importJsonFallbackFile(file);
+          e.target.value = '';
+        });
+        document.getElementById('mergeJsonInput').addEventListener('change', (e) => {
+          const file = e.target.files?.[0];
+          if (file) mergeJsonFile(file);
           e.target.value = '';
         });
 
@@ -5697,10 +6261,33 @@
           const memberId = document.getElementById('sessionMemberId').value;
           const date = document.getElementById('sessionDateInput').value || todayISO();
           const title = document.getElementById('sessionTitleInput').value.trim();
-          const mtg = { id: uid('mtg'), memberId, date, title, createdAt: new Date().toISOString() };
+          const tplKey = document.getElementById('sessionTemplateSelect')?.value || 'blank';
+          const nowIso = new Date().toISOString();
+          const mtg = { id: uid('mtg'), memberId, date, title, createdAt: nowIso };
           state.data.meetings.push(mtg);
           state.expandedMeetingIds.add(mtg.id);
           state.openComposerMeetingId = mtg.id;
+
+          const tplNotes = SESSION_TEMPLATES[tplKey];
+          if (Array.isArray(tplNotes) && tplNotes.length) {
+            tplNotes.forEach(item => {
+              state.data.entries.push({
+                id: uid('ent'),
+                memberId,
+                meetingId: mtg.id,
+                date,
+                category: item.category || 'chat',
+                text: item.text,
+                followUp: false,
+                followUpDueDate: '',
+                followUpOwner: 'me',
+                followUpResolved: false,
+                private: false,
+                createdAt: nowIso,
+                updatedAt: nowIso
+              });
+            });
+          }
 
           const m = getMemberById(memberId);
           if (m) m.nextMeetingDate = addDaysISO(date, m.cadenceDays || 14);
@@ -5708,7 +6295,76 @@
           document.getElementById('sessionDialog').close();
           scheduleAutoSave();
           renderAll();
-          showToast(`Created 1:1 session for ${date}`);
+          showToast(tplNotes?.length
+            ? `Created 1:1 session for ${date} with ${tplNotes.length} template prompts`
+            : `Created 1:1 session for ${date}`);
+        });
+
+        // Quick-Capture (Ctrl+J) interactions
+        document.getElementById('qcDestSelect').addEventListener('change', (e) => {
+          document.getElementById('qcEntryOptions').style.display = e.target.value === 'today_1on1' ? 'block' : 'none';
+        });
+
+        document.getElementById('quickCaptureForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const memberId = document.getElementById('qcMemberSelect').value;
+          const dest = document.getElementById('qcDestSelect').value;
+          const text = document.getElementById('qcTextInput').value.trim();
+          const m = getMemberById(memberId);
+          if (!m || !text) return;
+
+          const nowIso = new Date().toISOString();
+          if (dest === 'today_1on1') {
+            const mtg = getOrCreateTodayMeeting(m.id);
+            const category = document.getElementById('qcCategorySelect').value || 'wins';
+            const followUp = document.getElementById('qcFollowUp').checked;
+            const isPrivate = document.getElementById('qcPrivate').checked;
+            state.data.entries.push({
+              id: uid('ent'),
+              memberId: m.id,
+              meetingId: mtg.id,
+              date: mtg.date,
+              category,
+              text,
+              followUp,
+              followUpDueDate: followUp ? addDaysISO(todayISO(), 7) : '',
+              followUpOwner: 'me',
+              followUpResolved: false,
+              private: isPrivate,
+              createdAt: nowIso,
+              updatedAt: nowIso
+            });
+            state.expandedMeetingIds.add(mtg.id);
+            showToast(`Logged ${CAT_MAP[category]?.label || 'note'} to ${m.name}'s 1:1`);
+          } else {
+            if (!Array.isArray(m.scratchpad)) m.scratchpad = [];
+            m.scratchpad.unshift({ id: uid('sp'), text, createdAt: nowIso });
+            showToast(`Pinned note to ${m.name}'s scratchpad`);
+          }
+
+          document.getElementById('quickCaptureDialog').close();
+          scheduleAutoSave();
+          renderAll();
+        });
+
+        // 1:1 Prep Sheet actions
+        document.getElementById('prepCopyBtn').addEventListener('click', async () => {
+          if (!currentPrepMemberId) return;
+          const md = buildPrepSheetMarkdown(currentPrepMemberId);
+          try {
+            await navigator.clipboard.writeText(md);
+          } catch {
+            const ta = document.createElement('textarea');
+            ta.value = md;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            ta.remove();
+          }
+          showToast('Copied 1:1 Prep Sheet Markdown to clipboard');
+        });
+        document.getElementById('prepPrintBtn').addEventListener('click', () => {
+          window.print();
         });
 
         // Scheduler Form (.ics) interactions
@@ -5869,17 +6525,20 @@
           }
         });
 
-        // Global Keyboard Shortcuts (Ctrl+K, Ctrl+S, Ctrl+Enter)
+        // Global Keyboard Shortcuts (Ctrl+K, Ctrl+J, Ctrl+S, Ctrl+Enter)
         document.addEventListener('keydown', (e) => {
           const mod = e.ctrlKey || e.metaKey;
           if (mod && e.key.toLowerCase() === 'k') {
             e.preventDefault();
             openGlobalSearch();
+          } else if (mod && e.key.toLowerCase() === 'j') {
+            e.preventDefault();
+            openQuickCaptureDialog();
           } else if (mod && e.key.toLowerCase() === 's') {
             e.preventDefault();
             if (state.mode !== 'welcome') writeDatabaseToFile(true);
           } else if (mod && e.key === 'Enter') {
-            const activeForm = document.activeElement?.closest('form[data-composer-form], form[data-edit-note-form]');
+            const activeForm = document.activeElement?.closest('form[data-composer-form], form[data-edit-note-form], #quickCaptureForm');
             if (activeForm) {
               e.preventDefault();
               activeForm.requestSubmit();
@@ -5945,6 +6604,9 @@
 
         const openReviewId = t.closest('[data-open-review]')?.dataset.openReview;
         if (openReviewId) return openReviewDialog(openReviewId);
+
+        const openPrepId = t.closest('[data-open-prep]')?.dataset.openPrep;
+        if (openPrepId) return openPrepDialog(openPrepId);
 
         // Action buttons
         const action = t.closest('[data-action]')?.dataset.action;
@@ -6469,6 +7131,22 @@
           exportMonthlyReportMarkdown(state.reportMonth || currentMonthISO());
           return;
         }
+        if (t.closest('#copyTeamWinsBtn')) {
+          const ym = state.reportMonth || currentMonthISO();
+          const md = buildTeamWinsDigestMarkdown(ym);
+          try {
+            await navigator.clipboard.writeText(md);
+          } catch {
+            const ta = document.createElement('textarea');
+            ta.value = md;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            ta.remove();
+          }
+          showToast(`Copied Team Wins Digest (${ym}) to clipboard`);
+          return;
+        }
 
         // Admin Area actions
         if (t.closest('#adminBackupBtn') || t.closest('#adminExportAllBtn')) {
@@ -6477,6 +7155,10 @@
         }
         if (t.closest('#adminSwitchFileBtn')) {
           openStorageDialog();
+          return;
+        }
+        if (t.closest('#adminMergeJsonBtn')) {
+          document.getElementById('mergeJsonInput').click();
           return;
         }
         if (t.closest('#adminImportJsonBtn')) {
