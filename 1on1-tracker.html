@@ -2239,6 +2239,7 @@
         expandedMeetingIds: new Set(),
         expandedTopicsMembers: new Set(),
         adminTopicBankExpanded: false,
+        adminArchivedExpanded: false,
 
         // Search palette
         searchSelectedIndex: 0,
@@ -2380,6 +2381,8 @@
             cadenceDays: Number(m.cadenceDays) || 14,
             nextMeetingDate: m.nextMeetingDate || '',
             notes: String(m.notes || ''),
+            archived: Boolean(m.archived),
+            archivedAt: String(m.archivedAt || ''),
             usedTopicIds: Array.isArray(m.usedTopicIds) ? m.usedTopicIds : [],
             queuedTopics: Array.isArray(m.queuedTopics) ? m.queuedTopics : [],
             createdAt: m.createdAt || new Date().toISOString()
@@ -2724,6 +2727,19 @@
         return state.data?.members.find(m => m.id === id) || null;
       }
 
+      function getActiveMembers() {
+        return (state.data?.members || []).filter(m => !m.archived);
+      }
+
+      function getArchivedMembers() {
+        return (state.data?.members || []).filter(m => m.archived);
+      }
+
+      function isMemberActive(memberId) {
+        const m = getMemberById(memberId);
+        return Boolean(m && !m.archived);
+      }
+
       function getMemberMeetings(memberId) {
         return (state.data?.meetings || [])
           .filter(m => m.memberId === memberId)
@@ -2743,7 +2759,7 @@
 
       function getAllOpenFollowUps() {
         return (state.data?.entries || [])
-          .filter(e => e.followUp && !e.followUpResolved)
+          .filter(e => e.followUp && !e.followUpResolved && isMemberActive(e.memberId))
           .sort((a, b) => (a.followUpDueDate || '9999-99-99').localeCompare(b.followUpDueDate || '9999-99-99'));
       }
 
@@ -2760,7 +2776,7 @@
 
       function getActiveBlockers() {
         return (state.data?.entries || [])
-          .filter(e => e.category === 'blockers' && !e.followUpResolved)
+          .filter(e => e.category === 'blockers' && !e.followUpResolved && isMemberActive(e.memberId))
           .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
       }
 
@@ -3162,7 +3178,7 @@
         });
 
         const roster = document.getElementById('memberRoster');
-        const members = [...state.data.members].sort((a, b) => a.name.localeCompare(b.name));
+        const members = [...getActiveMembers()].sort((a, b) => a.name.localeCompare(b.name));
 
         if (!members.length) {
           roster.innerHTML = `<div style="padding:10px;font-size:12px;color:var(--text-muted);text-align:center;">No team members yet</div>`;
@@ -3262,7 +3278,7 @@
       /* ---- Overview Dashboard ---- */
       function renderOverview() {
         const main = document.getElementById('mainArea');
-        const members = state.data.members;
+        const members = getActiveMembers();
         const openFUs = getAllOpenFollowUps();
         const overdueFUs = openFUs.filter(isOverdue);
         const blockers = getActiveBlockers();
@@ -3414,6 +3430,7 @@
 
         const items = state.data.entries.filter(e => {
           if (!e.followUp) return false;
+          if (f.memberId === 'all' && !isMemberActive(e.memberId)) return false;
           if (f.status === 'open' && e.followUpResolved) return false;
           if (f.status === 'overdue' && !isOverdue(e)) return false;
           if (f.status === 'resolved' && !e.followUpResolved) return false;
@@ -3455,9 +3472,9 @@
                   <option value="me" ${f.owner === 'me' ? 'selected' : ''}>Owner: Me</option>
                   <option value="member" ${f.owner === 'member' ? 'selected' : ''}>Owner: Member</option>
                 </select>
-                <select class="select" id="fuMemberFilter" style="width:160px;padding:5px 8px;font-size:12.5px;">
-                  <option value="all">All Members</option>
-                  ${state.data.members.map(m => `<option value="${escapeHtml(m.id)}" ${f.memberId === m.id ? 'selected' : ''}>${escapeHtml(m.name)}</option>`).join('')}
+                <select class="select" id="fuMemberFilter" style="width:165px;padding:5px 8px;font-size:12.5px;">
+                  <option value="all">Active Members</option>
+                  ${state.data.members.map(m => `<option value="${escapeHtml(m.id)}" ${f.memberId === m.id ? 'selected' : ''}>${escapeHtml(m.name)}${m.archived ? ' (Archived)' : ''}</option>`).join('')}
                 </select>
                 <input type="search" class="input filter-input" id="fuQueryFilter" placeholder="Search follow-ups..." value="${escapeHtml(f.query)}">
               </div>
@@ -3562,9 +3579,18 @@
         const curMeta = curStats.avg !== null ? getVibeMetaForScore(curStats.avg) : null;
         const delta = (curStats.avg !== null && prevStats?.avg !== null) ? (curStats.avg - prevStats.avg) : null;
 
-        const members = [...state.data.members].sort((a, b) => a.name.localeCompare(b.name));
+        const activeMembers = getActiveMembers();
+        const members = [...state.data.members]
+          .filter(m => {
+            if (!m.archived) return true;
+            const hasVibe = months6.some(mo => getMonthlyVibeStats(mo, m.id).count > 0);
+            const hasMtg = state.data.meetings.some(x => x.memberId === m.id && months6.some(mo => (x.date || '').startsWith(mo)));
+            return hasVibe || hasMtg;
+          })
+          .sort((a, b) => Number(a.archived) - Number(b.archived) || a.name.localeCompare(b.name));
         const uniqueMembersWithVibe = new Set(curStats.items.map(v => v.memberId)).size;
-        const coveragePct = members.length ? Math.round((uniqueMembersWithVibe / members.length) * 100) : 0;
+        const denomMembers = activeMembers.length || members.length;
+        const coveragePct = denomMembers ? Math.min(100, Math.round((uniqueMembersWithVibe / denomMembers) * 100)) : 0;
 
         const monthMeetings = state.data.meetings.filter(m => (m.date || '').startsWith(ym));
         const monthEntries = state.data.entries.filter(e => (e.date || '').startsWith(ym));
@@ -3760,6 +3786,7 @@
                               <button type="button" class="btn btn-ghost btn-sm" style="padding:0;font-weight:600;color:var(--text-primary);text-align:left;" data-select-member="${escapeHtml(m.id)}">
                                 ${escapeHtml(m.name)}
                               </button>
+                              ${m.archived ? `<span class="nav-badge" style="margin-left:6px;font-size:10.5px;">Archived</span>` : ''}
                               <div style="font-size:11.5px;color:var(--text-muted);">${escapeHtml(m.role || '')}</div>
                             </td>
                             ${months6.map(mo => {
@@ -3952,10 +3979,10 @@
                           <div class="carryover-item">
                             <div style="flex:1;min-width:0;font-size:13px;color:var(--text-primary);line-height:1.5;">${escapeHtml(t.prompt)}</div>
                             <div class="carryover-actions">
-                              ${state.data.members.length > 0 ? `
+                              ${getActiveMembers().length > 0 ? `
                                 <select class="select" data-queue-topic-select="${escapeHtml(t.id)}" style="width:auto;padding:4px 8px;font-size:12px;" title="Add to a team member's agenda">
                                   <option value="">+ Queue for...</option>
-                                  ${state.data.members.map(m => `<option value="${escapeHtml(m.id)}">${escapeHtml(m.name)}</option>`).join('')}
+                                  ${getActiveMembers().map(m => `<option value="${escapeHtml(m.id)}">${escapeHtml(m.name)}</option>`).join('')}
                                 </select>
                               ` : ''}
                               <button type="button" class="btn btn-ghost btn-sm" data-edit-topic="${escapeHtml(t.id)}">Edit</button>
@@ -4089,6 +4116,56 @@
               </form>
             </section>
 
+            <!-- Archived Team Members (Collapsible, default collapsed) -->
+            ${(() => {
+              const archivedList = [...getArchivedMembers()].sort((a, b) => (b.archivedAt || '').localeCompare(a.archivedAt || '') || a.name.localeCompare(b.name));
+              const archExpanded = Boolean(state.adminArchivedExpanded);
+              return `
+                <section class="card" style="margin-bottom:18px;">
+                  <div class="card-header" style="${!archExpanded ? 'border-bottom:none;' : ''}">
+                    <button type="button" class="collapsible-trigger" id="toggleAdminArchivedBtn" aria-expanded="${archExpanded}">
+                      <svg class="chevron-icon ${archExpanded ? 'rotated' : ''}" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg>
+                      <h2 class="card-title">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--text-muted)"><polyline points="21 8 21 21 3 21 3 8"/><rect width="22" height="5" x="1" y="3" rx="1"/><line x1="10" y1="12" x2="14" y2="12"/></svg>
+                        Archived Team Members
+                        <span class="nav-badge">${archivedList.length}</span>
+                      </h2>
+                    </button>
+                    <button type="button" class="btn btn-ghost btn-sm" id="toggleAdminArchivedBtnAlt">${archExpanded ? 'Collapse' : 'Expand'}</button>
+                  </div>
+                  ${archExpanded ? `
+                    <div class="carryover-list">
+                      ${archivedList.length === 0 ? `
+                        <div class="empty-state" style="padding:22px;">No archived team members. Archive former co-ops or departing teammates from their workspace to hide them from your active list while keeping all 1:1 history.</div>
+                      ` : archivedList.map(m => {
+                        const mtgCount = getMemberMeetings(m.id).length;
+                        return `
+                          <div class="carryover-item" style="align-items:center;">
+                            <div style="display:flex;align-items:center;gap:10px;min-width:0;flex:1;">
+                              <span class="avatar" style="background:${getAvatarColor(m.id)};opacity:0.75;">${escapeHtml(getInitials(m.name))}</span>
+                              <div style="min-width:0;">
+                                <div style="font-weight:600;font-size:13.5px;color:var(--text-primary);">${escapeHtml(m.name)}</div>
+                                <div style="font-size:12px;color:var(--text-muted);">
+                                  ${escapeHtml(m.role || 'Team Member')}
+                                  · ${mtgCount} 1:1${mtgCount === 1 ? '' : 's'}
+                                  ${m.archivedAt ? ` · Archived ${escapeHtml(m.archivedAt)}` : ''}
+                                </div>
+                              </div>
+                            </div>
+                            <div class="carryover-actions">
+                              <button type="button" class="btn btn-sm" data-select-member="${escapeHtml(m.id)}">View History</button>
+                              <button type="button" class="btn btn-ghost btn-sm" data-export-member-md="${escapeHtml(m.id)}">Export .md</button>
+                              <button type="button" class="btn btn-sm btn-primary" data-restore-member="${escapeHtml(m.id)}">Restore</button>
+                            </div>
+                          </div>
+                        `;
+                      }).join('')}
+                    </div>
+                  ` : ''}
+                </section>
+              `;
+            })()}
+
             <!-- Data & Maintenance -->
             <section class="card">
               <div class="card-header">
@@ -4099,7 +4176,7 @@
                 <div class="kpi-grid" style="margin-bottom:16px;">
                   <div class="kpi-card">
                     <div class="kpi-label">Team Members</div>
-                    <div class="kpi-value">${state.data.members.length}</div>
+                    <div class="kpi-value">${getActiveMembers().length} <span style="font-size:13px;font-weight:500;color:var(--text-muted)">/ ${getArchivedMembers().length} arch</span></div>
                   </div>
                   <div class="kpi-card">
                     <div class="kpi-label">1:1 Sessions</div>
@@ -4163,6 +4240,7 @@
                 <div>
                   <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
                     <h1 class="page-title">${escapeHtml(member.name)}</h1>
+                    ${member.archived ? `<span class="nav-badge" style="font-size:11.5px;">Archived${member.archivedAt ? ` · ${escapeHtml(member.archivedAt)}` : ''}</span>` : ''}
                     ${latestVibe ? `<span class="vibe-pill vibe-${latestVibe.score}" title="Latest recorded vibe on ${escapeHtml(latestVibe.date)}">${VIBE_MAP[latestVibe.score].icon} ${escapeHtml(VIBE_MAP[latestVibe.score].label)} · ${escapeHtml(latestVibe.date)}</span>` : ''}
                   </div>
                   <p class="page-subtitle">
@@ -4174,23 +4252,37 @@
                 </div>
               </div>
               <div class="page-actions">
-                <button type="button" class="btn btn-primary" data-new-session="${escapeHtml(member.id)}">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
-                  New 1:1 Session
-                </button>
-                <button type="button" class="btn" data-schedule-member="${escapeHtml(member.id)}" title="Open a pre-filled Outlook meeting invite or download .ics">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-                  Schedule 1:1
-                </button>
+                ${!member.archived ? `
+                  <button type="button" class="btn btn-primary" data-new-session="${escapeHtml(member.id)}">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+                    New 1:1 Session
+                  </button>
+                  <button type="button" class="btn" data-schedule-member="${escapeHtml(member.id)}" title="Open a pre-filled Outlook meeting invite or download .ics">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                    Schedule 1:1
+                  </button>
+                ` : `
+                  <button type="button" class="btn btn-primary" data-restore-member="${escapeHtml(member.id)}">Restore to Active Team</button>
+                `}
                 <button type="button" class="btn" data-export-member-md="${escapeHtml(member.id)}" title="Export full history to Markdown">
                   Export .md
                 </button>
                 <button type="button" class="btn" data-edit-member="${escapeHtml(member.id)}">Edit</button>
+                ${!member.archived ? `
+                  <button type="button" class="btn" data-archive-member="${escapeHtml(member.id)}" title="Hide from active roster while keeping all 1:1 history">Archive</button>
+                ` : ''}
                 <button type="button" class="btn btn-ghost btn-icon" data-delete-member="${escapeHtml(member.id)}" title="Delete Team Member" style="color:var(--cat-blockers)">
                   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
                 </button>
               </div>
             </div>
+
+            ${member.archived ? `
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 16px;border-radius:var(--radius-md);background:var(--bg-elevated);border:1px solid var(--border-default);margin-bottom:16px;font-size:13px;color:var(--text-secondary);">
+                <span><strong>Archived Team Member</strong> — hidden from your active sidebar and Overview alerts. All 1:1 history, notes, and exports remain preserved.</span>
+                <button type="button" class="btn btn-sm" data-restore-member="${escapeHtml(member.id)}">Restore</button>
+              </div>
+            ` : ''}
 
             <!-- Quick Vibe Check Bar -->
             <section class="quick-vibe-bar" aria-label="Quick Vibe Check">
@@ -4810,15 +4902,18 @@
       }
 
       function openSchedulerDialog(memberId = null) {
-        const members = [...state.data.members].sort((a, b) => a.name.localeCompare(b.name));
+        const active = getActiveMembers();
+        const explicit = memberId ? getMemberById(memberId) : null;
+        const pool = explicit && explicit.archived ? [...active, explicit] : active;
+        const members = [...pool].sort((a, b) => a.name.localeCompare(b.name));
         if (!members.length) {
-          showToast('Add a team member first to schedule a 1:1.');
+          showToast('Add an active team member first to schedule a 1:1.');
           openMemberDialog();
           return;
         }
         const select = document.getElementById('schedMemberSelect');
-        select.innerHTML = members.map(m => `<option value="${escapeHtml(m.id)}">${escapeHtml(m.name)}</option>`).join('');
-        const targetId = memberId && getMemberById(memberId) ? memberId : members[0].id;
+        select.innerHTML = members.map(m => `<option value="${escapeHtml(m.id)}">${escapeHtml(m.name)}${m.archived ? ' (Archived)' : ''}</option>`).join('');
+        const targetId = memberId && members.some(m => m.id === memberId) ? memberId : members[0].id;
         select.value = targetId;
         populateSchedulerForMember(targetId);
         document.getElementById('schedulerDialog').showModal();
@@ -4890,10 +4985,16 @@
         state.data.members.forEach(m => {
           if (!q || m.name.toLowerCase().includes(q) || (m.role || '').toLowerCase().includes(q)) {
             results.push({
-              type: 'Member',
+              type: m.archived ? 'Archived' : 'Member',
               title: m.name,
-              subtitle: m.role || 'Team Member',
-              action: () => { state.view = 'member'; state.selectedMemberId = m.id; renderAll(); }
+              subtitle: (m.role || 'Team Member') + (m.archived && m.archivedAt ? ` · Archived ${m.archivedAt}` : ''),
+              action: () => {
+                state.view = 'member';
+                state.selectedMemberId = m.id;
+                state.expandedMeetingIds.clear();
+                state.expandedTopicsMembers.clear();
+                renderAll();
+              }
             });
           }
         });
@@ -5010,7 +5111,10 @@
         document.querySelectorAll('.nav-item[data-view]').forEach(btn => {
           btn.addEventListener('click', () => {
             state.view = btn.dataset.view;
-            if (state.view === 'admin') state.adminTopicBankExpanded = false;
+            if (state.view === 'admin') {
+              state.adminTopicBankExpanded = false;
+              state.adminArchivedExpanded = false;
+            }
             document.getElementById('sidebar').classList.remove('open');
             renderAll();
           });
@@ -5041,6 +5145,8 @@
             const created = {
               id: uid('m'),
               ...payload,
+              archived: false,
+              archivedAt: '',
               usedTopicIds: [],
               queuedTopics: [],
               createdAt: new Date().toISOString()
@@ -5313,6 +5419,39 @@
         // Member actions
         const editMemberId = t.closest('[data-edit-member]')?.dataset.editMember;
         if (editMemberId) return openMemberDialog(editMemberId);
+
+        const archiveMemberId = t.closest('[data-archive-member]')?.dataset.archiveMember;
+        if (archiveMemberId) {
+          const m = getMemberById(archiveMemberId);
+          if (!m) return;
+          m.archived = true;
+          m.archivedAt = todayISO();
+          if (state.view === 'member' && state.selectedMemberId === m.id) {
+            state.view = 'overview';
+            state.selectedMemberId = null;
+          }
+          scheduleAutoSave();
+          renderAll();
+          showToast(`Archived ${m.name} (find them anytime in Admin or Ctrl+K)`, () => {
+            m.archived = false;
+            m.archivedAt = '';
+            scheduleAutoSave();
+            renderAll();
+          });
+          return;
+        }
+
+        const restoreMemberId = t.closest('[data-restore-member]')?.dataset.restoreMember;
+        if (restoreMemberId) {
+          const m = getMemberById(restoreMemberId);
+          if (!m) return;
+          m.archived = false;
+          m.archivedAt = '';
+          scheduleAutoSave();
+          renderAll();
+          showToast(`Restored ${m.name} to active team`);
+          return;
+        }
 
         const delMemberId = t.closest('[data-delete-member]')?.dataset.deleteMember;
         if (delMemberId) {
@@ -5665,6 +5804,12 @@
 
         if (t.closest('#toggleAdminTopicBankBtn') || t.closest('#toggleAdminTopicBankBtnAlt')) {
           state.adminTopicBankExpanded = !state.adminTopicBankExpanded;
+          renderAdminView();
+          return;
+        }
+
+        if (t.closest('#toggleAdminArchivedBtn') || t.closest('#toggleAdminArchivedBtnAlt')) {
+          state.adminArchivedExpanded = !state.adminArchivedExpanded;
           renderAdminView();
           return;
         }
