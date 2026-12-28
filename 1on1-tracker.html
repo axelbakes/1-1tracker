@@ -1618,10 +1618,61 @@
       background: var(--bg-surface-hover);
     }
 
+    /* Collapsible Cards & Rolled-Up Sessions */
+    .collapsible-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      text-align: left;
+      color: inherit;
+      padding: 2px 4px;
+      margin: -2px -4px;
+      border-radius: var(--radius-sm);
+      transition: background var(--transition);
+    }
+
+    .collapsible-trigger:hover {
+      background: var(--bg-surface-hover);
+    }
+
+    .chevron-icon {
+      color: var(--text-muted);
+      transition: transform 160ms ease;
+      flex-shrink: 0;
+    }
+
+    .chevron-icon.rotated {
+      transform: rotate(90deg);
+    }
+
+    .meeting-card.collapsed .meeting-header {
+      border-bottom: none;
+      background: var(--bg-surface);
+    }
+
+    .meeting-card.collapsed .meeting-header:hover {
+      background: var(--bg-surface-hover);
+    }
+
+    .meeting-rollup-summary {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .admin-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
     /* Responsive adjustments */
     @media (max-width: 960px) {
       .kpi-grid { grid-template-columns: repeat(2, 1fr); }
       .dashboard-grid { grid-template-columns: 1fr; }
+      .admin-grid { grid-template-columns: 1fr; }
       .topic-suggestions-grid { grid-template-columns: 1fr; }
       .vibes-chart-grid { grid-template-columns: repeat(3, 1fr); }
     }
@@ -1691,6 +1742,11 @@
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>
             <span class="nav-item-label">Topic Bank</span>
             <span class="nav-badge" id="badgeTopicCount">0</span>
+          </button>
+
+          <button type="button" class="nav-item" data-view="admin" id="navAdmin">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            <span class="nav-item-label">Admin</span>
           </button>
         </nav>
 
@@ -2194,12 +2250,28 @@
         reportMonth: '',
         reportFollowUpStatus: 'all',
 
+        // Collapsible session state (previous sessions collapsed by default; latest expanded by default)
+        expandedMeetingIds: new Set(),
+        collapsedMeetingIds: new Set(),
+
         // Search palette
         searchSelectedIndex: 0,
         searchItems: [],
 
         // Undo stack (single last action)
         undoAction: null
+      };
+
+      const DEFAULT_ICS_SETTINGS = {
+        titleTemplate: '1:1 — {name}',
+        startTime: '10:00',
+        durationMin: 30,
+        recurrence: 'match_cadence', // 'match_cadence' | 'none' | 'weekly' | 'biweekly' | 'triweekly' | 'monthly'
+        location: '',
+        reminderMin: 15,
+        organizerName: '',
+        organizerEmail: '',
+        defaultAgenda: 'Suggested 1:1 Flow:\n- Check-in & wins\n- Blockers, issues & support needed\n- Priorities, career growth & takeaways'
       };
 
       /* ==========================================================================
@@ -2271,7 +2343,11 @@
           updatedAt: new Date().toISOString(),
           settings: {
             theme: 'dark',
-            staleDaysThreshold: 14
+            staleDaysThreshold: 14,
+            defaultCadenceDays: 14,
+            defaultFollowUpDays: 7,
+            suggestedTopicsCollapsed: false,
+            icsDefaults: { ...DEFAULT_ICS_SETTINGS }
           },
           members: [],
           meetings: [],
@@ -2284,12 +2360,27 @@
       function normalizeDatabase(raw) {
         const base = createFreshDatabase();
         if (!raw || typeof raw !== 'object') return base;
+        const rawIcs = raw.settings?.icsDefaults || {};
         return {
           version: raw.version || 1,
           updatedAt: raw.updatedAt || new Date().toISOString(),
           settings: {
             theme: raw.settings?.theme === 'light' ? 'light' : 'dark',
-            staleDaysThreshold: Number(raw.settings?.staleDaysThreshold) || 14
+            staleDaysThreshold: Number(raw.settings?.staleDaysThreshold) || 14,
+            defaultCadenceDays: Number(raw.settings?.defaultCadenceDays) || 14,
+            defaultFollowUpDays: Number(raw.settings?.defaultFollowUpDays) || 7,
+            suggestedTopicsCollapsed: Boolean(raw.settings?.suggestedTopicsCollapsed),
+            icsDefaults: {
+              titleTemplate: String(rawIcs.titleTemplate || DEFAULT_ICS_SETTINGS.titleTemplate),
+              startTime: String(rawIcs.startTime || DEFAULT_ICS_SETTINGS.startTime),
+              durationMin: Number(rawIcs.durationMin) || DEFAULT_ICS_SETTINGS.durationMin,
+              recurrence: String(rawIcs.recurrence || DEFAULT_ICS_SETTINGS.recurrence),
+              location: String(rawIcs.location || ''),
+              reminderMin: rawIcs.reminderMin !== undefined ? Number(rawIcs.reminderMin) : DEFAULT_ICS_SETTINGS.reminderMin,
+              organizerName: String(rawIcs.organizerName || ''),
+              organizerEmail: String(rawIcs.organizerEmail || ''),
+              defaultAgenda: String(rawIcs.defaultAgenda ?? DEFAULT_ICS_SETTINGS.defaultAgenda)
+            }
           },
           members: Array.isArray(raw.members) ? raw.members.map(m => ({
             id: m.id || uid('m'),
@@ -3030,6 +3121,7 @@
         else if (state.view === 'reports') renderReportsView();
         else if (state.view === 'followups') renderFollowUpsView();
         else if (state.view === 'topics') renderTopicBankView();
+        else if (state.view === 'admin') renderAdminView();
         else if (state.view === 'member') renderMemberWorkspace();
       }
 
@@ -3043,6 +3135,7 @@
         else if (state.view === 'reports') el.textContent = 'Reports & Vibes';
         else if (state.view === 'followups') el.textContent = 'Follow-Ups & Reminders';
         else if (state.view === 'topics') el.textContent = 'Topic Bank';
+        else if (state.view === 'admin') el.textContent = 'Admin & Defaults';
         else if (state.view === 'member') {
           const m = getMemberById(state.selectedMemberId);
           el.textContent = m ? `${m.name} — 1:1 Workspace` : 'Team Member';
@@ -3077,7 +3170,7 @@
 
         document.getElementById('badgeTopicCount').textContent = String(state.data.topics.length);
 
-        ['overview', 'reports', 'followups', 'topics'].forEach(v => {
+        ['overview', 'reports', 'followups', 'topics', 'admin'].forEach(v => {
           const btn = document.querySelector(`.nav-item[data-view="${v}"]`);
           if (btn) btn.classList.toggle('active', state.view === v);
         });
@@ -3781,6 +3874,237 @@
         `;
       }
 
+      /* ---- Admin & Defaults Area ---- */
+      function renderAdminView() {
+        const main = document.getElementById('mainArea');
+        const s = state.data.settings;
+        const ics = s.icsDefaults || DEFAULT_ICS_SETTINGS;
+        const customTopicsCount = state.data.topics.filter(t => !t.isDefault).length;
+        const missingDefaultCount = DEFAULT_TOPICS.filter(dt => !state.data.topics.some(t => t.id === dt.id)).length;
+        const dbBytes = new Blob([JSON.stringify(state.data)]).size;
+        const dbSizeLabel = dbBytes >= 1024 ? `${(dbBytes / 1024).toFixed(1)} KB` : `${dbBytes} B`;
+
+        main.innerHTML = `
+          <div class="container">
+            <div class="page-header">
+              <div>
+                <h1 class="page-title">Admin &amp; Workspace Defaults</h1>
+                <p class="page-subtitle">Create new discussion topics, configure default <code>.ics</code> calendar invite settings, and manage workspace data.</p>
+              </div>
+              <div class="page-actions">
+                <button type="button" class="btn btn-sm" id="adminBackupBtn">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                  Download JSON Backup
+                </button>
+              </div>
+            </div>
+
+            <div class="admin-grid">
+              <!-- Quick Create New Topic -->
+              <section class="card">
+                <div class="card-header">
+                  <h2 class="card-title">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--accent)"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>
+                    Create New Topic
+                  </h2>
+                  <button type="button" class="btn btn-ghost btn-sm" data-goto-view="topics">Manage all (${state.data.topics.length}) →</button>
+                </div>
+                <form class="card-body" id="adminNewTopicForm">
+                  <div class="form-field">
+                    <label class="form-label" for="adminTopicTheme">Theme</label>
+                    <select class="select" id="adminTopicTheme" required>
+                      ${TOPIC_THEMES.map(th => `<option value="${escapeHtml(th)}">${escapeHtml(th)}</option>`).join('')}
+                    </select>
+                  </div>
+                  <div class="form-field">
+                    <label class="form-label" for="adminTopicPrompt">Discussion Prompt *</label>
+                    <textarea class="textarea" id="adminTopicPrompt" rows="3" required placeholder="Write a practical 1:1 question for your team..."></textarea>
+                  </div>
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+                    <span style="font-size:12px;color:var(--text-muted);">${customTopicsCount} custom · ${state.data.topics.length - customTopicsCount} built-in</span>
+                    <div style="display:flex;gap:8px;">
+                      ${missingDefaultCount > 0 ? `<button type="button" class="btn btn-sm" id="adminRestoreTopicsBtn">Restore ${missingDefaultCount} Default(s)</button>` : ''}
+                      <button type="submit" class="btn btn-primary btn-sm">+ Add to Topic Bank</button>
+                    </div>
+                  </div>
+                </form>
+              </section>
+
+              <!-- Workspace & UI Defaults -->
+              <section class="card">
+                <div class="card-header">
+                  <h2 class="card-title">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--accent)"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                    Workspace &amp; Behavior Defaults
+                  </h2>
+                </div>
+                <form class="card-body" id="adminGeneralForm">
+                  <div class="form-row">
+                    <div class="form-field">
+                      <label class="form-label" for="adminThemeSelect">Appearance Theme</label>
+                      <select class="select" id="adminThemeSelect">
+                        <option value="dark" ${s.theme === 'dark' ? 'selected' : ''}>Dark Mode</option>
+                        <option value="light" ${s.theme === 'light' ? 'selected' : ''}>Light Mode</option>
+                      </select>
+                    </div>
+                    <div class="form-field">
+                      <label class="form-label" for="adminDefaultCadence">Default New Member Cadence</label>
+                      <select class="select" id="adminDefaultCadence">
+                        <option value="7" ${s.defaultCadenceDays === 7 ? 'selected' : ''}>Weekly (7 days)</option>
+                        <option value="14" ${s.defaultCadenceDays === 14 ? 'selected' : ''}>Bi-weekly (14 days)</option>
+                        <option value="21" ${s.defaultCadenceDays === 21 ? 'selected' : ''}>Every 3 weeks (21 days)</option>
+                        <option value="30" ${s.defaultCadenceDays === 30 ? 'selected' : ''}>Monthly (30 days)</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div class="form-row">
+                    <div class="form-field">
+                      <label class="form-label" for="adminStaleDays">Stale 1:1 Threshold (days)</label>
+                      <input type="number" min="1" max="90" class="input" id="adminStaleDays" value="${escapeHtml(s.staleDaysThreshold)}">
+                    </div>
+                    <div class="form-field">
+                      <label class="form-label" for="adminFollowUpDays">Default Follow-Up Due (+days)</label>
+                      <input type="number" min="1" max="60" class="input" id="adminFollowUpDays" value="${escapeHtml(s.defaultFollowUpDays)}">
+                    </div>
+                  </div>
+
+                  <label class="checkbox-label" style="font-size:12.5px;color:var(--text-secondary);margin-bottom:14px;">
+                    <input type="checkbox" id="adminCollapseTopicsDefault" ${s.suggestedTopicsCollapsed ? 'checked' : ''}>
+                    <span>Collapse "Suggested Topics" card by default in member workspaces</span>
+                  </label>
+
+                  <div style="display:flex;justify-content:flex-end;">
+                    <button type="submit" class="btn btn-primary btn-sm">Save Workspace Defaults</button>
+                  </div>
+                </form>
+              </section>
+            </div>
+
+            <!-- Default ICS Calendar Invite Settings -->
+            <section class="card" style="margin-bottom:18px;">
+              <div class="card-header">
+                <h2 class="card-title">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--accent)"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                  Default .ics Calendar Invite Settings
+                </h2>
+                <span style="font-size:12px;color:var(--text-muted);">Pre-filled automatically whenever you click Schedule .ics</span>
+              </div>
+              <form class="card-body" id="adminIcsForm">
+                <div class="form-row">
+                  <div class="form-field">
+                    <label class="form-label" for="adminIcsTitle">Event Title Template <span style="font-weight:400;color:var(--text-muted)">({name}, {role})</span></label>
+                    <input class="input" id="adminIcsTitle" value="${escapeHtml(ics.titleTemplate)}" placeholder="1:1 — {name}">
+                  </div>
+                  <div class="form-field">
+                    <label class="form-label" for="adminIcsLocation">Default Location / Meeting Link</label>
+                    <input class="input" id="adminIcsLocation" value="${escapeHtml(ics.location)}" placeholder="Microsoft Teams / Zoom / Room 4B">
+                  </div>
+                </div>
+
+                <div class="form-row">
+                  <div class="form-field">
+                    <label class="form-label" for="adminIcsStartTime">Default Start Time</label>
+                    <input type="time" class="input" id="adminIcsStartTime" value="${escapeHtml(ics.startTime)}">
+                  </div>
+                  <div class="form-field">
+                    <label class="form-label" for="adminIcsDuration">Default Duration</label>
+                    <select class="select" id="adminIcsDuration">
+                      <option value="15" ${ics.durationMin === 15 ? 'selected' : ''}>15 minutes</option>
+                      <option value="30" ${ics.durationMin === 30 ? 'selected' : ''}>30 minutes</option>
+                      <option value="45" ${ics.durationMin === 45 ? 'selected' : ''}>45 minutes</option>
+                      <option value="60" ${ics.durationMin === 60 ? 'selected' : ''}>60 minutes</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="form-row">
+                  <div class="form-field">
+                    <label class="form-label" for="adminIcsRecurrence">Default Recurrence</label>
+                    <select class="select" id="adminIcsRecurrence">
+                      <option value="match_cadence" ${ics.recurrence === 'match_cadence' ? 'selected' : ''}>Match member's 1:1 cadence</option>
+                      <option value="none" ${ics.recurrence === 'none' ? 'selected' : ''}>One-time (no repeat)</option>
+                      <option value="weekly" ${ics.recurrence === 'weekly' ? 'selected' : ''}>Weekly</option>
+                      <option value="biweekly" ${ics.recurrence === 'biweekly' ? 'selected' : ''}>Bi-weekly (every 2 weeks)</option>
+                      <option value="triweekly" ${ics.recurrence === 'triweekly' ? 'selected' : ''}>Every 3 weeks</option>
+                      <option value="monthly" ${ics.recurrence === 'monthly' ? 'selected' : ''}>Monthly</option>
+                    </select>
+                  </div>
+                  <div class="form-field">
+                    <label class="form-label" for="adminIcsReminder">Default Reminder</label>
+                    <select class="select" id="adminIcsReminder">
+                      <option value="0" ${ics.reminderMin === 0 ? 'selected' : ''}>No reminder</option>
+                      <option value="5" ${ics.reminderMin === 5 ? 'selected' : ''}>5 minutes before</option>
+                      <option value="10" ${ics.reminderMin === 10 ? 'selected' : ''}>10 minutes before</option>
+                      <option value="15" ${ics.reminderMin === 15 ? 'selected' : ''}>15 minutes before</option>
+                      <option value="30" ${ics.reminderMin === 30 ? 'selected' : ''}>30 minutes before</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="form-row">
+                  <div class="form-field">
+                    <label class="form-label" for="adminIcsOrgName">Organizer Name (optional)</label>
+                    <input class="input" id="adminIcsOrgName" value="${escapeHtml(ics.organizerName)}" placeholder="Your Name">
+                  </div>
+                  <div class="form-field">
+                    <label class="form-label" for="adminIcsOrgEmail">Organizer Email (optional)</label>
+                    <input type="email" class="input" id="adminIcsOrgEmail" value="${escapeHtml(ics.organizerEmail)}" placeholder="you@company.com">
+                  </div>
+                </div>
+
+                <div class="form-field">
+                  <label class="form-label" for="adminIcsAgenda">Default Fallback Agenda <span style="font-weight:400;color:var(--text-muted)">(used when no pending follow-ups or queued topics exist)</span></label>
+                  <textarea class="textarea" id="adminIcsAgenda" rows="4">${escapeHtml(ics.defaultAgenda)}</textarea>
+                </div>
+
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+                  <button type="button" class="btn btn-ghost btn-sm" id="adminResetIcsBtn">Reset ICS Defaults</button>
+                  <button type="submit" class="btn btn-primary btn-sm">Save ICS Defaults</button>
+                </div>
+              </form>
+            </section>
+
+            <!-- Data & Maintenance -->
+            <section class="card">
+              <div class="card-header">
+                <h2 class="card-title">Data &amp; Maintenance</h2>
+                <span style="font-size:12px;font-family:var(--font-mono);color:var(--text-muted);">Database size: ${dbSizeLabel}</span>
+              </div>
+              <div class="card-body">
+                <div class="kpi-grid" style="margin-bottom:16px;">
+                  <div class="kpi-card">
+                    <div class="kpi-label">Team Members</div>
+                    <div class="kpi-value">${state.data.members.length}</div>
+                  </div>
+                  <div class="kpi-card">
+                    <div class="kpi-label">1:1 Sessions</div>
+                    <div class="kpi-value">${state.data.meetings.length}</div>
+                  </div>
+                  <div class="kpi-card">
+                    <div class="kpi-label">Notes &amp; Vibes</div>
+                    <div class="kpi-value">${state.data.entries.length} <span style="font-size:13px;font-weight:500;color:var(--text-muted)">/ ${(state.data.vibes || []).length}</span></div>
+                  </div>
+                  <div class="kpi-card">
+                    <div class="kpi-label">Topics</div>
+                    <div class="kpi-value">${state.data.topics.length}</div>
+                  </div>
+                </div>
+
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+                  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                    <button type="button" class="btn btn-sm" id="adminSwitchFileBtn">Switch / Link .json File</button>
+                    <button type="button" class="btn btn-sm" id="adminImportJsonBtn">Import JSON File</button>
+                    <button type="button" class="btn btn-sm" id="adminExportAllBtn">Download Snapshot Backup</button>
+                  </div>
+                  <button type="button" class="btn btn-danger btn-sm" id="adminClearDataBtn">Clear All Members &amp; Notes</button>
+                </div>
+              </div>
+            </section>
+          </div>
+        `;
+      }
+
       /* ---- Member 1:1 Workspace ---- */
       function renderMemberWorkspace() {
         const main = document.getElementById('mainArea');
@@ -3895,36 +4219,48 @@
               </section>
             ` : ''}
 
-            <!-- Smart Suggested Topics Widget -->
-            <section class="card" style="margin-bottom:18px;">
-              <div class="card-header">
-                <h2 class="card-title">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--accent)"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>
-                  Suggested Topics
-                  <span style="font-size:11.5px;font-weight:400;color:var(--text-muted);">(${suggestions.unusedCount} of ${suggestions.totalCount} unused with ${escapeHtml(member.name.split(' ')[0])})</span>
-                </h2>
-                <button type="button" class="btn btn-sm" id="shuffleTopicsBtn">
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
-                  Shuffle
-                </button>
-              </div>
-              <div class="card-body">
-                <div class="topic-suggestions-grid">
-                  ${suggestions.items.map(t => `
-                    <div class="topic-chip-card">
-                      <div>
-                        <div class="topic-theme-tag" style="margin-bottom:5px;">${escapeHtml(t.theme)}</div>
-                        <div class="topic-prompt-text">${escapeHtml(t.prompt)}</div>
-                      </div>
-                      <div class="topic-chip-footer">
-                        <span style="font-size:11px;color:var(--text-muted);">${(member.usedTopicIds || []).includes(t.id) ? 'Previously discussed' : 'Fresh prompt'}</span>
-                        <button type="button" class="btn btn-sm" data-add-topic-agenda="${escapeHtml(t.id)}">+ Add to Agenda</button>
+            <!-- Smart Suggested Topics Widget (Collapsible) -->
+            ${(() => {
+              const topicsCollapsed = Boolean(state.data.settings?.suggestedTopicsCollapsed);
+              return `
+                <section class="card" style="margin-bottom:18px;">
+                  <div class="card-header" style="${topicsCollapsed ? 'border-bottom:none;' : ''}">
+                    <button type="button" class="collapsible-trigger" id="toggleSuggestedTopicsBtn" aria-expanded="${!topicsCollapsed}">
+                      <svg class="chevron-icon ${!topicsCollapsed ? 'rotated' : ''}" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg>
+                      <h2 class="card-title">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--accent)"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>
+                        Suggested Topics
+                        <span style="font-size:11.5px;font-weight:400;color:var(--text-muted);">(${suggestions.unusedCount} of ${suggestions.totalCount} unused with ${escapeHtml(member.name.split(' ')[0])})</span>
+                      </h2>
+                    </button>
+                    <div style="display:flex;align-items:center;gap:6px;">
+                      <button type="button" class="btn btn-sm" id="shuffleTopicsBtn">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
+                        Shuffle
+                      </button>
+                    </div>
+                  </div>
+                  ${!topicsCollapsed ? `
+                    <div class="card-body">
+                      <div class="topic-suggestions-grid">
+                        ${suggestions.items.map(t => `
+                          <div class="topic-chip-card">
+                            <div>
+                              <div class="topic-theme-tag" style="margin-bottom:5px;">${escapeHtml(t.theme)}</div>
+                              <div class="topic-prompt-text">${escapeHtml(t.prompt)}</div>
+                            </div>
+                            <div class="topic-chip-footer">
+                              <span style="font-size:11px;color:var(--text-muted);">${(member.usedTopicIds || []).includes(t.id) ? 'Previously discussed' : 'Fresh prompt'}</span>
+                              <button type="button" class="btn btn-sm" data-add-topic-agenda="${escapeHtml(t.id)}">+ Add to Agenda</button>
+                            </div>
+                          </div>
+                        `).join('')}
                       </div>
                     </div>
-                  `).join('')}
-                </div>
-              </div>
-            </section>
+                  ` : ''}
+                </section>
+              `;
+            })()}
 
             <!-- Filter Bar -->
             <div class="filter-bar">
@@ -3942,6 +4278,16 @@
               </div>
             </div>
 
+            ${meetings.length > 1 ? `
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;padding:0 2px;">
+                <span style="font-size:12px;color:var(--text-muted);">${meetings.length} sessions · Previous sessions are rolled up by default</span>
+                <div style="display:flex;gap:6px;">
+                  <button type="button" class="btn btn-ghost btn-sm" data-expand-all-meetings="${escapeHtml(member.id)}">Expand All</button>
+                  <button type="button" class="btn btn-ghost btn-sm" data-collapse-prev-meetings="${escapeHtml(member.id)}">Collapse Previous</button>
+                </div>
+              </div>
+            ` : ''}
+
             <!-- Meeting Timeline -->
             ${meetings.length === 0 ? `
               <div class="card">
@@ -3951,32 +4297,58 @@
                   <button type="button" class="btn btn-primary" data-new-session="${escapeHtml(member.id)}">+ Start First 1:1 Session</button>
                 </div>
               </div>
-            ` : meetings.map(mtg => {
+            ` : meetings.map((mtg, idx) => {
               const mtgEntries = filteredEntries
                 .filter(e => e.meetingId === mtg.id)
                 .sort((a, b) => (a.createdAt || '').localeCompare(b.createdAt || ''));
 
               if (hasActiveFilter && mtgEntries.length === 0) return '';
 
-              const isComposerOpen = state.openComposerMeetingId === mtg.id;
+              const isLatest = idx === 0;
+              const isExpanded = hasActiveFilter
+                ? true
+                : isLatest
+                  ? !state.collapsedMeetingIds.has(mtg.id)
+                  : state.expandedMeetingIds.has(mtg.id);
+
+              const isComposerOpen = isExpanded && state.openComposerMeetingId === mtg.id;
               const mtgVibe = getMeetingVibe(mtg.id);
+              const catSummaryHtml = !isExpanded
+                ? CATEGORIES.map(c => {
+                    const cnt = mtgEntries.filter(e => e.category === c.id).length;
+                    return cnt > 0 ? `<span class="cat-badge cat-${c.id}" style="font-size:11px;padding:1px 7px;">${cnt} ${c.label}</span>` : '';
+                  }).filter(Boolean).join('')
+                : '';
 
               return `
-                <article class="meeting-card">
+                <article class="meeting-card ${isExpanded ? '' : 'collapsed'}">
                   <div class="meeting-header">
-                    <div class="meeting-date-wrap">
-                      <span class="meeting-date-badge">${escapeHtml(mtg.date)}</span>
-                      <span class="meeting-title-text">${escapeHtml(mtg.title || formatDateShort(mtg.date))}</span>
-                      <span class="nav-badge">${mtgEntries.length} note${mtgEntries.length === 1 ? '' : 's'}</span>
+                    <div class="meeting-date-wrap" style="flex-wrap:wrap;">
+                      <button type="button" class="collapsible-trigger" data-toggle-meeting="${escapeHtml(mtg.id)}" data-is-latest="${isLatest ? '1' : '0'}" aria-expanded="${isExpanded}">
+                        <svg class="chevron-icon ${isExpanded ? 'rotated' : ''}" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg>
+                        <span class="meeting-date-badge">${escapeHtml(mtg.date)}</span>
+                        <span class="meeting-title-text">${escapeHtml(mtg.title || formatDateShort(mtg.date))}</span>
+                        <span class="nav-badge">${mtgEntries.length} note${mtgEntries.length === 1 ? '' : 's'}</span>
+                      </button>
+                      ${!isExpanded ? `
+                        <div class="meeting-rollup-summary">
+                          ${mtgVibe ? `<span class="vibe-pill vibe-${mtgVibe.score}" style="font-size:11px;padding:1px 7px;">${VIBE_MAP[mtgVibe.score].icon} ${escapeHtml(VIBE_MAP[mtgVibe.score].label)}</span>` : ''}
+                          ${catSummaryHtml}
+                        </div>
+                      ` : ''}
                     </div>
                     <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-                      <div style="display:inline-flex;align-items:center;gap:6px;" title="Session vibe">
-                        <span style="font-size:11.5px;color:var(--text-muted);">Vibe:</span>
-                        ${renderVibePicker(mtgVibe?.score || null, 'data-meeting-vibe', mtg.id, true)}
-                      </div>
-                      <button type="button" class="btn btn-sm" data-toggle-composer="${escapeHtml(mtg.id)}">
-                        ${isComposerOpen ? 'Hide Composer' : '+ Add Note'}
-                      </button>
+                      ${isExpanded ? `
+                        <div style="display:inline-flex;align-items:center;gap:6px;" title="Session vibe">
+                          <span style="font-size:11.5px;color:var(--text-muted);">Vibe:</span>
+                          ${renderVibePicker(mtgVibe?.score || null, 'data-meeting-vibe', mtg.id, true)}
+                        </div>
+                        <button type="button" class="btn btn-sm" data-toggle-composer="${escapeHtml(mtg.id)}">
+                          ${isComposerOpen ? 'Hide Composer' : '+ Add Note'}
+                        </button>
+                      ` : `
+                        <button type="button" class="btn btn-ghost btn-sm" data-toggle-meeting="${escapeHtml(mtg.id)}" data-is-latest="${isLatest ? '1' : '0'}">Expand</button>
+                      `}
                       <button type="button" class="btn btn-ghost btn-sm" data-export-session-md="${escapeHtml(mtg.id)}" title="Export this session to Markdown">Export .md</button>
                       <button type="button" class="btn btn-ghost btn-icon sm" data-delete-meeting="${escapeHtml(mtg.id)}" title="Delete 1:1 Session" style="color:var(--cat-blockers)">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
@@ -3984,13 +4356,15 @@
                     </div>
                   </div>
 
-                  ${isComposerOpen ? renderNoteComposer(mtg.id) : ''}
+                  ${isExpanded ? `
+                    ${isComposerOpen ? renderNoteComposer(mtg.id) : ''}
 
-                  <div class="note-list">
-                    ${mtgEntries.length === 0 ? `
-                      <div class="empty-state" style="padding:20px;">No notes in this session yet. Add your first note above.</div>
-                    ` : mtgEntries.map(e => renderNoteItem(e, { showMember: false, showDate: false })).join('')}
-                  </div>
+                    <div class="note-list">
+                      ${mtgEntries.length === 0 ? `
+                        <div class="empty-state" style="padding:20px;">No notes in this session yet. Add your first note above.</div>
+                      ` : mtgEntries.map(e => renderNoteItem(e, { showMember: false, showDate: false })).join('')}
+                    </div>
+                  ` : ''}
                 </article>
               `;
             }).join('') || `
@@ -4014,6 +4388,7 @@
       }
 
       function renderNoteComposer(meetingId) {
+        const defaultFuDays = state.data?.settings?.defaultFollowUpDays || 7;
         return `
           <form class="composer" data-composer-form="${escapeHtml(meetingId)}">
             <div class="composer-cats" role="radiogroup" aria-label="Note Category">
@@ -4035,7 +4410,7 @@
                     <option value="me">Owner: Me</option>
                     <option value="member">Owner: Team Member</option>
                   </select>
-                  <input type="date" class="input" name="followUpDueDate" style="width:136px;padding:4px 8px;font-size:12px;" value="${addDaysISO(todayISO(), 7)}">
+                  <input type="date" class="input" name="followUpDueDate" style="width:136px;padding:4px 8px;font-size:12px;" value="${addDaysISO(todayISO(), defaultFuDays)}">
                 </span>
               </div>
               <div style="display:flex;align-items:center;gap:8px;">
@@ -4207,12 +4582,13 @@
       function openMemberDialog(memberId = null) {
         const dialog = document.getElementById('memberDialog');
         const m = memberId ? getMemberById(memberId) : null;
+        const defaultCadence = state.data?.settings?.defaultCadenceDays || 14;
         document.getElementById('memberDialogTitle').textContent = m ? 'Edit Team Member' : 'Add Team Member';
         document.getElementById('memberFormId').value = m ? m.id : '';
         document.getElementById('memberNameInput').value = m ? m.name : '';
         document.getElementById('memberRoleInput').value = m ? m.role : '';
         document.getElementById('memberEmailInput').value = m ? (m.email || '') : '';
-        document.getElementById('memberCadenceInput').value = String(m ? (m.cadenceDays || 14) : 14);
+        document.getElementById('memberCadenceInput').value = String(m ? (m.cadenceDays || defaultCadence) : defaultCadence);
         document.getElementById('memberNextDateInput').value = m ? (m.nextMeetingDate || '') : '';
         document.getElementById('memberNotesInput').value = m ? (m.notes || '') : '';
         dialog.showModal();
@@ -4285,15 +4661,13 @@
           lines.push('');
         }
         if (!lines.length) {
-          lines.push('Suggested 1:1 Flow:');
-          lines.push('- Check-in & wins');
-          lines.push('- Blockers, issues & support needed');
-          lines.push('- Priorities, career growth & takeaways');
+          const fallbackAgenda = state.data?.settings?.icsDefaults?.defaultAgenda || DEFAULT_ICS_SETTINGS.defaultAgenda;
+          lines.push(fallbackAgenda);
         }
         return lines.join('\n').trim();
       }
 
-      function buildIcsContent({ title, date, time, durationMin, recurrence, location, attendeeName, attendeeEmail, description, reminderMin }) {
+      function buildIcsContent({ title, date, time, durationMin, recurrence, location, attendeeName, attendeeEmail, organizerName, organizerEmail, description, reminderMin }) {
         const dtStart = formatIcsLocalDateTime(date, time, 0);
         const dtEnd = formatIcsLocalDateTime(date, time, Number(durationMin) || 30);
         const dtStamp = formatIcsUtcStamp(new Date());
@@ -4329,6 +4703,10 @@
         if (rruleMap[recurrence]) {
           rawLines.push(`RRULE:${rruleMap[recurrence]}`);
         }
+        if (organizerEmail && organizerEmail.trim()) {
+          const cn = escapeIcsText(organizerName || organizerEmail.trim());
+          rawLines.push(`ORGANIZER;CN=${cn}:mailto:${organizerEmail.trim()}`);
+        }
         if (attendeeEmail && attendeeEmail.trim()) {
           const cn = escapeIcsText(attendeeName || attendeeEmail.trim());
           rawLines.push(`ATTENDEE;CN=${cn};RSVP=TRUE:mailto:${attendeeEmail.trim()}`);
@@ -4350,8 +4728,19 @@
       function populateSchedulerForMember(memberId) {
         const m = getMemberById(memberId);
         if (!m) return;
-        document.getElementById('schedTitleInput').value = `1:1 — ${m.name}`;
+        const ics = state.data?.settings?.icsDefaults || DEFAULT_ICS_SETTINGS;
+
+        const titleTpl = ics.titleTemplate || '1:1 — {name}';
+        const resolvedTitle = titleTpl
+          .replace(/\{name\}/gi, m.name)
+          .replace(/\{role\}/gi, m.role || '');
+
+        document.getElementById('schedTitleInput').value = resolvedTitle.trim() || `1:1 — ${m.name}`;
         document.getElementById('schedEmailInput').value = m.email || '';
+        document.getElementById('schedTimeInput').value = ics.startTime || '10:00';
+        document.getElementById('schedDurationSelect').value = String(ics.durationMin || 30);
+        document.getElementById('schedLocationInput').value = ics.location || '';
+        document.getElementById('schedReminderSelect').value = String(ics.reminderMin !== undefined ? ics.reminderMin : 15);
 
         const defaultDate = m.nextMeetingDate && m.nextMeetingDate >= todayISO()
           ? m.nextMeetingDate
@@ -4359,7 +4748,10 @@
         document.getElementById('schedDateInput').value = defaultDate;
 
         const cadenceMap = { 7: 'weekly', 14: 'biweekly', 21: 'triweekly', 30: 'monthly' };
-        document.getElementById('schedRecurrenceSelect').value = cadenceMap[m.cadenceDays] || 'biweekly';
+        const recVal = ics.recurrence === 'match_cadence'
+          ? (cadenceMap[m.cadenceDays] || 'biweekly')
+          : (ics.recurrence || 'biweekly');
+        document.getElementById('schedRecurrenceSelect').value = recVal;
         document.getElementById('schedAgendaInput').value = buildMemberAgendaText(m);
       }
 
@@ -4655,6 +5047,7 @@
           const reminderMin = Number(document.getElementById('schedReminderSelect').value) || 0;
           const updateNext = document.getElementById('schedUpdateNextDate').checked;
 
+          const icsDefaults = state.data?.settings?.icsDefaults || DEFAULT_ICS_SETTINGS;
           const ics = buildIcsContent({
             title,
             date,
@@ -4664,6 +5057,8 @@
             location,
             attendeeName: m?.name || '',
             attendeeEmail,
+            organizerName: icsDefaults.organizerName || '',
+            organizerEmail: icsDefaults.organizerEmail || '',
             description,
             reminderMin
           });
@@ -5030,8 +5425,55 @@
         }
 
         // Suggested Topics & Queued Agenda
+        if (t.closest('#toggleSuggestedTopicsBtn')) {
+          state.data.settings.suggestedTopicsCollapsed = !state.data.settings.suggestedTopicsCollapsed;
+          scheduleAutoSave();
+          renderMemberWorkspace();
+          return;
+        }
+
         if (t.closest('#shuffleTopicsBtn')) {
           state.suggestionSeed += 1;
+          if (state.data.settings.suggestedTopicsCollapsed) {
+            state.data.settings.suggestedTopicsCollapsed = false;
+            scheduleAutoSave();
+          }
+          renderMemberWorkspace();
+          return;
+        }
+
+        // Collapsible / Rolled-Up 1:1 Sessions
+        const toggleMtgBtn = t.closest('[data-toggle-meeting]');
+        if (toggleMtgBtn) {
+          const mtgId = toggleMtgBtn.dataset.toggleMeeting;
+          const isLatest = toggleMtgBtn.dataset.isLatest === '1';
+          if (isLatest) {
+            if (state.collapsedMeetingIds.has(mtgId)) state.collapsedMeetingIds.delete(mtgId);
+            else state.collapsedMeetingIds.add(mtgId);
+          } else {
+            if (state.expandedMeetingIds.has(mtgId)) state.expandedMeetingIds.delete(mtgId);
+            else state.expandedMeetingIds.add(mtgId);
+          }
+          renderMemberWorkspace();
+          return;
+        }
+
+        const expandAllMtgId = t.closest('[data-expand-all-meetings]')?.dataset.expandAllMeetings;
+        if (expandAllMtgId) {
+          getMemberMeetings(expandAllMtgId).forEach(m => {
+            state.expandedMeetingIds.add(m.id);
+            state.collapsedMeetingIds.delete(m.id);
+          });
+          renderMemberWorkspace();
+          return;
+        }
+
+        const collapsePrevMtgId = t.closest('[data-collapse-prev-meetings]')?.dataset.collapsePrevMeetings;
+        if (collapsePrevMtgId) {
+          getMemberMeetings(collapsePrevMtgId).forEach((m, i) => {
+            if (i === 0) state.collapsedMeetingIds.delete(m.id);
+            else state.expandedMeetingIds.delete(m.id);
+          });
           renderMemberWorkspace();
           return;
         }
@@ -5144,6 +5586,68 @@
 
         if (t.closest('#exportMonthlyReportBtn')) {
           exportMonthlyReportMarkdown(state.reportMonth || currentMonthISO());
+          return;
+        }
+
+        // Admin Area actions
+        if (t.closest('#adminBackupBtn') || t.closest('#adminExportAllBtn')) {
+          downloadSnapshotBackup();
+          return;
+        }
+        if (t.closest('#adminSwitchFileBtn')) {
+          openStorageDialog();
+          return;
+        }
+        if (t.closest('#adminImportJsonBtn')) {
+          document.getElementById('fallbackImportInput').click();
+          return;
+        }
+        if (t.closest('#adminRestoreTopicsBtn')) {
+          let restored = 0;
+          DEFAULT_TOPICS.forEach(dt => {
+            if (!state.data.topics.some(x => x.id === dt.id)) {
+              state.data.topics.push({ ...dt });
+              restored++;
+            }
+          });
+          scheduleAutoSave();
+          renderAll();
+          showToast(`Restored ${restored} default topic(s)`);
+          return;
+        }
+        if (t.closest('#adminResetIcsBtn')) {
+          state.data.settings.icsDefaults = { ...DEFAULT_ICS_SETTINGS };
+          scheduleAutoSave();
+          renderAdminView();
+          showToast('Reset ICS defaults to factory settings');
+          return;
+        }
+        if (t.closest('#adminClearDataBtn')) {
+          const ok = await confirmAction(
+            'Clear All Members & Notes',
+            'This removes all team members, 1:1 sessions, notes, and vibes while keeping your Topic Bank and Admin defaults. Continue?',
+            'Clear Workspace Data'
+          );
+          if (!ok) return;
+          const bMembers = [...state.data.members];
+          const bMeetings = [...state.data.meetings];
+          const bEntries = [...state.data.entries];
+          const bVibes = [...(state.data.vibes || [])];
+          state.data.members = [];
+          state.data.meetings = [];
+          state.data.entries = [];
+          state.data.vibes = [];
+          state.selectedMemberId = null;
+          scheduleAutoSave();
+          renderAll();
+          showToast('Cleared all members, sessions, notes, and vibes', () => {
+            state.data.members = bMembers;
+            state.data.meetings = bMeetings;
+            state.data.entries = bEntries;
+            state.data.vibes = bVibes;
+            scheduleAutoSave();
+            renderAll();
+          });
           return;
         }
       }
@@ -5277,6 +5781,57 @@
           scheduleAutoSave();
           renderAll();
           showToast('Note updated');
+          return;
+        }
+
+        // Admin: Quick Create Topic
+        if (e.target.id === 'adminNewTopicForm') {
+          e.preventDefault();
+          const theme = document.getElementById('adminTopicTheme').value;
+          const promptEl = document.getElementById('adminTopicPrompt');
+          const prompt = promptEl.value.trim();
+          if (!prompt) return;
+          state.data.topics.unshift({ id: uid('t'), theme, prompt, isDefault: false });
+          promptEl.value = '';
+          scheduleAutoSave();
+          renderAll();
+          showToast('Added new topic to Topic Bank');
+          return;
+        }
+
+        // Admin: Workspace & Behavior Defaults
+        if (e.target.id === 'adminGeneralForm') {
+          e.preventDefault();
+          const theme = document.getElementById('adminThemeSelect').value === 'light' ? 'light' : 'dark';
+          state.data.settings.theme = theme;
+          state.data.settings.defaultCadenceDays = Number(document.getElementById('adminDefaultCadence').value) || 14;
+          state.data.settings.staleDaysThreshold = Math.max(1, Number(document.getElementById('adminStaleDays').value) || 14);
+          state.data.settings.defaultFollowUpDays = Math.max(1, Number(document.getElementById('adminFollowUpDays').value) || 7);
+          state.data.settings.suggestedTopicsCollapsed = document.getElementById('adminCollapseTopicsDefault').checked;
+          applyTheme(theme);
+          scheduleAutoSave();
+          renderAll();
+          showToast('Saved workspace defaults');
+          return;
+        }
+
+        // Admin: Default ICS Settings
+        if (e.target.id === 'adminIcsForm') {
+          e.preventDefault();
+          state.data.settings.icsDefaults = {
+            titleTemplate: document.getElementById('adminIcsTitle').value.trim() || DEFAULT_ICS_SETTINGS.titleTemplate,
+            location: document.getElementById('adminIcsLocation').value.trim(),
+            startTime: document.getElementById('adminIcsStartTime').value || DEFAULT_ICS_SETTINGS.startTime,
+            durationMin: Number(document.getElementById('adminIcsDuration').value) || 30,
+            recurrence: document.getElementById('adminIcsRecurrence').value || 'match_cadence',
+            reminderMin: Number(document.getElementById('adminIcsReminder').value) || 0,
+            organizerName: document.getElementById('adminIcsOrgName').value.trim(),
+            organizerEmail: document.getElementById('adminIcsOrgEmail').value.trim(),
+            defaultAgenda: document.getElementById('adminIcsAgenda').value.trim() || DEFAULT_ICS_SETTINGS.defaultAgenda
+          };
+          scheduleAutoSave();
+          renderAdminView();
+          showToast('Saved default .ics calendar settings');
         }
       }
 
