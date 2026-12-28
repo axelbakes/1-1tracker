@@ -4767,7 +4767,18 @@
           startdt: startDt.toISOString(),
           enddt: endDt.toISOString()
         });
-        if (description && description.trim()) params.set('body', description.trim());
+        if (description && description.trim()) {
+          // Outlook Web parses the `body` query param as HTML, collapsing raw `\n` into spaces.
+          const htmlBody = description.trim()
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/\r\n/g, '\n')
+            .replace(/\r/g, '\n')
+            .replace(/ {2}/g, '&nbsp; ')
+            .replace(/\n/g, '<br>');
+          params.set('body', htmlBody);
+        }
         if (location && location.trim()) params.set('location', location.trim());
         if (attendeeEmail && attendeeEmail.trim()) params.set('to', attendeeEmail.trim());
         return `${baseUrl}?${params.toString()}`;
