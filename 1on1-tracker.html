@@ -1414,11 +1414,216 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
+    /* ==========================================================================
+       8. Vibes & Reports Dashboard Styles
+       ========================================================================== */
+    .vibe-picker {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px;
+      border-radius: var(--radius-full);
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .vibe-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 8px;
+      border-radius: var(--radius-full);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+      border: 1px solid transparent;
+      transition: all var(--transition);
+      white-space: nowrap;
+    }
+
+    .vibe-btn:hover {
+      color: var(--text-primary);
+      background: var(--bg-surface-hover);
+    }
+
+    .vibe-btn.compact {
+      padding: 3px 6px;
+    }
+
+    .vibe-btn.active[data-vibe="5"], .vibe-pill.vibe-5 { color: var(--cat-wins); background: var(--cat-wins-bg); border-color: var(--cat-wins-border); font-weight: 600; }
+    .vibe-btn.active[data-vibe="4"], .vibe-pill.vibe-4 { color: var(--cat-chat); background: var(--cat-chat-bg); border-color: var(--cat-chat-border); font-weight: 600; }
+    .vibe-btn.active[data-vibe="3"], .vibe-pill.vibe-3 { color: var(--cat-takeaways); background: var(--cat-takeaways-bg); border-color: var(--cat-takeaways-border); font-weight: 600; }
+    .vibe-btn.active[data-vibe="2"], .vibe-pill.vibe-2 { color: var(--cat-issues); background: var(--cat-issues-bg); border-color: var(--cat-issues-border); font-weight: 600; }
+    .vibe-btn.active[data-vibe="1"], .vibe-pill.vibe-1 { color: var(--cat-blockers); background: var(--cat-blockers-bg); border-color: var(--cat-blockers-border); font-weight: 600; }
+
+    .vibe-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: var(--radius-full);
+      font-size: 11.5px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .vibe-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .vibe-dot.vibe-5 { background: var(--cat-wins); }
+    .vibe-dot.vibe-4 { background: var(--cat-chat); }
+    .vibe-dot.vibe-3 { background: var(--cat-takeaways); }
+    .vibe-dot.vibe-2 { background: var(--cat-issues); }
+    .vibe-dot.vibe-1 { background: var(--cat-blockers); }
+
+    .quick-vibe-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 11px 15px;
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      margin-bottom: 16px;
+    }
+
+    /* Monthly Vibes Chart */
+    .vibes-chart-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 12px;
+      align-items: end;
+      padding-top: 8px;
+    }
+
+    .vibes-month-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 8px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      background: transparent;
+      transition: background var(--transition), border-color var(--transition);
+      width: 100%;
+    }
+
+    .vibes-month-col:hover {
+      background: var(--bg-surface-hover);
+      border-color: var(--border-subtle);
+    }
+
+    .vibes-month-col.active {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+    }
+
+    .vibes-bar-track {
+      width: 100%;
+      max-width: 48px;
+      height: 120px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .vibes-bar-fill {
+      width: 100%;
+      border-radius: 4px 4px 0 0;
+      transition: height 250ms ease;
+    }
+
+    .vibes-month-score {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .vibes-month-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .vibes-month-count {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* Proportional stacked bar */
+    .stacked-bar {
+      display: flex;
+      height: 10px;
+      border-radius: var(--radius-full);
+      overflow: hidden;
+      background: var(--bg-input);
+      gap: 2px;
+    }
+
+    .stacked-seg {
+      height: 100%;
+      min-width: 4px;
+      border-radius: 2px;
+    }
+
+    /* Report Table */
+    .report-table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    .report-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    .report-table th {
+      text-align: left;
+      padding: 10px 12px;
+      font-size: 11.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border-subtle);
+      white-space: nowrap;
+    }
+
+    .report-table td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border-subtle);
+      vertical-align: middle;
+    }
+
+    .report-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .report-table tbody tr:hover {
+      background: var(--bg-surface-hover);
+    }
+
     /* Responsive adjustments */
     @media (max-width: 960px) {
       .kpi-grid { grid-template-columns: repeat(2, 1fr); }
       .dashboard-grid { grid-template-columns: 1fr; }
       .topic-suggestions-grid { grid-template-columns: 1fr; }
+      .vibes-chart-grid { grid-template-columns: repeat(3, 1fr); }
     }
 
     @media (max-width: 760px) {
@@ -1468,6 +1673,12 @@
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
             <span class="nav-item-label">Overview</span>
             <span class="nav-badge danger" id="badgeOverviewAlerts" style="display:none">0</span>
+          </button>
+
+          <button type="button" class="nav-item" data-view="reports" id="navReports">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+            <span class="nav-item-label">Reports &amp; Vibes</span>
+            <span class="nav-badge" id="badgeTeamVibe" style="display:none">—</span>
           </button>
 
           <button type="button" class="nav-item" data-view="followups" id="navFollowups">
@@ -1737,6 +1948,46 @@
 
       const CAT_MAP = Object.fromEntries(CATEGORIES.map(c => [c.id, c]));
 
+      const VIBES = [
+        {
+          score: 5,
+          label: 'Thriving',
+          desc: 'Energized, motivated, cruising',
+          color: 'var(--cat-wins)',
+          icon: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2.5 4 2.5 4-2.5 4-2.5"/><path d="M9 9h.01M15 9h.01"/></svg>'
+        },
+        {
+          score: 4,
+          label: 'Good',
+          desc: 'Steady, positive, engaged',
+          color: 'var(--cat-chat)',
+          icon: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 1.8 4 1.8 4-1.8 4-1.8"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>'
+        },
+        {
+          score: 3,
+          label: 'Neutral',
+          desc: 'Okay, heads-down, mixed',
+          color: 'var(--cat-takeaways)',
+          icon: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="9" y1="15" x2="15" y2="15"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>'
+        },
+        {
+          score: 2,
+          label: 'Stretched',
+          desc: 'Stressed, overloaded, fatigued',
+          color: 'var(--cat-issues)',
+          icon: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M16 16s-1.5-1.5-4-1.5-4 1.5-4 1.5"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>'
+        },
+        {
+          score: 1,
+          label: 'Struggling',
+          desc: 'Burned out, frustrated, needs support',
+          color: 'var(--cat-blockers)',
+          icon: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M16 17s-1.5-2.5-4-2.5-4 2.5-4 2.5"/><path d="m8.5 8.5 2 2m0-2-2 2"/><path d="m13.5 8.5 2 2m0-2-2 2"/></svg>'
+        }
+      ];
+
+      const VIBE_MAP = Object.fromEntries(VIBES.map(v => [v.score, v]));
+
       const TOPIC_THEMES = [
         'Technical Debt & Architecture',
         'Operational Toil, Workload & Burnout',
@@ -1834,6 +2085,9 @@
         followupFilter: { status: 'open', owner: 'all', memberId: 'all', query: '' },
         // Topic bank filter
         topicFilter: { theme: 'all', query: '' },
+        // Reports & Vibes dashboard state
+        reportMonth: '',
+        reportFollowUpStatus: 'all',
 
         // Search palette
         searchSelectedIndex: 0,
@@ -1917,6 +2171,7 @@
           members: [],
           meetings: [],
           entries: [],
+          vibes: [],
           topics: DEFAULT_TOPICS.map(t => ({ ...t }))
         };
       }
@@ -1956,6 +2211,15 @@
             followUpOwner: e.followUpOwner === 'member' ? 'member' : 'me',
             createdAt: e.createdAt || new Date().toISOString(),
             updatedAt: e.updatedAt || e.createdAt || new Date().toISOString()
+          })) : [],
+          vibes: Array.isArray(raw.vibes) ? raw.vibes.map(v => ({
+            id: v.id || uid('v'),
+            memberId: v.memberId,
+            meetingId: v.meetingId || null,
+            date: v.date || todayISO(),
+            score: Math.min(5, Math.max(1, Number(v.score) || 3)),
+            note: String(v.note || ''),
+            createdAt: v.createdAt || new Date().toISOString()
           })) : [],
           topics: Array.isArray(raw.topics) && raw.topics.length > 0
             ? raw.topics
@@ -2345,6 +2609,189 @@
         };
       }
 
+      /* ---- Vibes & Monthly Reporting Helpers ---- */
+      function currentMonthISO() {
+        return todayISO().slice(0, 7);
+      }
+
+      function shiftMonthISO(ym, deltaMonths) {
+        const [y, m] = (ym || currentMonthISO()).split('-').map(Number);
+        const d = new Date(y, (m - 1) + deltaMonths, 1);
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+      }
+
+      function getLastNMonths(endYm, n = 6) {
+        const out = [];
+        for (let i = n - 1; i >= 0; i--) out.push(shiftMonthISO(endYm, -i));
+        return out;
+      }
+
+      function formatMonthLabel(ym, long = false) {
+        if (!ym) return '—';
+        const [y, m] = ym.split('-').map(Number);
+        const d = new Date(y, m - 1, 1);
+        return d.toLocaleDateString(undefined, long ? { month: 'long', year: 'numeric' } : { month: 'short', year: '2-digit' });
+      }
+
+      function getVibeMetaForScore(avgScore) {
+        if (avgScore == null || Number.isNaN(avgScore)) return null;
+        const rounded = Math.min(5, Math.max(1, Math.round(avgScore)));
+        return VIBE_MAP[rounded] || VIBE_MAP[3];
+      }
+
+      function getMemberVibes(memberId) {
+        return (state.data?.vibes || [])
+          .filter(v => v.memberId === memberId)
+          .sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.createdAt || '').localeCompare(a.createdAt || ''));
+      }
+
+      function getMemberLatestVibe(memberId) {
+        const list = getMemberVibes(memberId);
+        return list.length ? list[0] : null;
+      }
+
+      function getMeetingVibe(meetingId) {
+        const mtg = state.data?.meetings.find(m => m.id === meetingId);
+        const direct = (state.data?.vibes || []).find(v => v.meetingId === meetingId);
+        if (direct) return direct;
+        if (!mtg) return null;
+        return (state.data?.vibes || []).find(v => v.memberId === mtg.memberId && v.date === mtg.date && !v.meetingId) || null;
+      }
+
+      function setMeetingVibe(meetingId, score) {
+        const mtg = state.data.meetings.find(m => m.id === meetingId);
+        if (!mtg) return;
+        let existingIdx = state.data.vibes.findIndex(v => v.meetingId === meetingId);
+        if (existingIdx === -1) {
+          existingIdx = state.data.vibes.findIndex(v => v.memberId === mtg.memberId && v.date === mtg.date && !v.meetingId);
+        }
+        if (existingIdx !== -1 && state.data.vibes[existingIdx].score === score) {
+          state.data.vibes.splice(existingIdx, 1);
+          scheduleAutoSave();
+          renderAll();
+          showToast('Cleared session vibe');
+          return;
+        }
+        if (existingIdx !== -1) {
+          state.data.vibes[existingIdx].score = score;
+          state.data.vibes[existingIdx].date = mtg.date;
+          state.data.vibes[existingIdx].meetingId = mtg.id;
+        } else {
+          state.data.vibes.push({
+            id: uid('v'),
+            memberId: mtg.memberId,
+            meetingId: mtg.id,
+            date: mtg.date,
+            score,
+            note: '',
+            createdAt: new Date().toISOString()
+          });
+        }
+        scheduleAutoSave();
+        renderAll();
+        showToast(`Logged vibe: ${VIBE_MAP[score].label}`);
+      }
+
+      function setMemberQuickVibe(memberId, score) {
+        const today = todayISO();
+        const todayMtg = state.data.meetings.find(m => m.memberId === memberId && m.date === today);
+        const existingIdx = state.data.vibes.findIndex(v => v.memberId === memberId && v.date === today);
+        if (existingIdx !== -1 && state.data.vibes[existingIdx].score === score) {
+          state.data.vibes.splice(existingIdx, 1);
+          scheduleAutoSave();
+          renderAll();
+          showToast('Cleared today\'s vibe');
+          return;
+        }
+        if (existingIdx !== -1) {
+          state.data.vibes[existingIdx].score = score;
+          if (todayMtg && !state.data.vibes[existingIdx].meetingId) {
+            state.data.vibes[existingIdx].meetingId = todayMtg.id;
+          }
+        } else {
+          state.data.vibes.push({
+            id: uid('v'),
+            memberId,
+            meetingId: todayMtg ? todayMtg.id : null,
+            date: today,
+            score,
+            note: '',
+            createdAt: new Date().toISOString()
+          });
+        }
+        scheduleAutoSave();
+        renderAll();
+        const m = getMemberById(memberId);
+        showToast(`${m?.name || 'Member'} vibe set to ${VIBE_MAP[score].label}`);
+      }
+
+      function getMonthlyVibeStats(ym, memberId = null) {
+        const list = (state.data?.vibes || []).filter(v =>
+          (v.date || '').startsWith(ym) && (!memberId || v.memberId === memberId)
+        );
+        const counts = { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 };
+        let sum = 0;
+        list.forEach(v => {
+          const s = Math.min(5, Math.max(1, Number(v.score) || 3));
+          counts[s] += 1;
+          sum += s;
+        });
+        const avg = list.length ? sum / list.length : null;
+        return { ym, count: list.length, avg, counts, items: list };
+      }
+
+      function exportMonthlyReportMarkdown(ym) {
+        const stats = getMonthlyVibeStats(ym);
+        const prevStats = getMonthlyVibeStats(shiftMonthISO(ym, -1));
+        const monthMeetings = state.data.meetings.filter(m => (m.date || '').startsWith(ym));
+        const monthEntries = state.data.entries.filter(e => (e.date || '').startsWith(ym));
+        const monthWins = monthEntries.filter(e => e.category === 'wins');
+        const monthBlockers = monthEntries.filter(e => e.category === 'blockers' || e.category === 'issues');
+        const allFUs = state.data.entries.filter(e => e.followUp);
+        const openFUs = allFUs.filter(e => !e.followUpResolved);
+        const overdueFUs = openFUs.filter(isOverdue);
+
+        const avgText = stats.avg !== null ? `${stats.avg.toFixed(2)} / 5.00 (${getVibeMetaForScore(stats.avg).label})` : 'No vibes logged';
+        const deltaText = (stats.avg !== null && prevStats.avg !== null)
+          ? ` (${stats.avg - prevStats.avg >= 0 ? '+' : ''}${(stats.avg - prevStats.avg).toFixed(2)} vs ${formatMonthLabel(prevStats.ym)})`
+          : '';
+
+        const lines = [
+          `# Team 1:1 Monthly Report — ${formatMonthLabel(ym, true)}`,
+          `Generated on ${todayISO()}`,
+          '',
+          '## Executive Summary',
+          `- **Team Average Vibe:** ${avgText}${deltaText} across ${stats.count} check-in(s)`,
+          `- **1:1 Sessions Held:** ${monthMeetings.length}`,
+          `- **Notes Logged:** ${monthEntries.length} (${monthWins.length} Wins, ${monthEntries.filter(e => e.category === 'blockers').length} Blockers, ${monthEntries.filter(e => e.category === 'issues').length} Issues, ${monthEntries.filter(e => e.category === 'takeaways').length} Takeaways)`,
+          `- **Follow-Ups:** ${openFUs.length} open (${overdueFUs.length} overdue), ${allFUs.length - openFUs.length} resolved`,
+          '',
+          '## Team Vibes Breakdown',
+          ...VIBES.map(v => `- **${v.label} (${v.score}/5):** ${stats.counts[v.score]}`),
+          '',
+          '## Per-Member Pulse',
+          ...state.data.members.map(m => {
+            const mv = getMonthlyVibeStats(ym, m.id);
+            const mMtgs = monthMeetings.filter(x => x.memberId === m.id).length;
+            const mOpen = getMemberOpenFollowUps(m.id).length;
+            const vibeStr = mv.avg !== null ? `${mv.avg.toFixed(1)}/5 (${getVibeMetaForScore(mv.avg).label})` : '—';
+            return `- **${m.name}**${m.role ? ` (${m.role})` : ''}: Vibe ${vibeStr} · ${mMtgs} 1:1(s) · ${mOpen} open follow-up(s)`;
+          }),
+          '',
+          '## Open Follow-Up Items',
+          ...(openFUs.length ? openFUs.map(e => formatEntryMarkdown(e, true)) : ['- None']),
+          '',
+          `## Wins & Kudos (${formatMonthLabel(ym, true)})`,
+          ...(monthWins.length ? monthWins.map(e => formatEntryMarkdown(e, true)) : ['- None logged this month']),
+          '',
+          `## Blockers & Issues (${formatMonthLabel(ym, true)})`,
+          ...(monthBlockers.length ? monthBlockers.map(e => formatEntryMarkdown(e, true)) : ['- None logged this month'])
+        ];
+
+        downloadFile(`1on1-monthly-report-${ym}.md`, lines.join('\n'), 'text/markdown;charset=utf-8');
+        showToast(`Exported ${formatMonthLabel(ym, true)} report to Markdown.`);
+      }
+
       /* ==========================================================================
          7. Markdown Export Generators
          ========================================================================== */
@@ -2366,10 +2813,12 @@
         if (!mtg) return;
         const member = getMemberById(mtg.memberId);
         const entries = state.data.entries.filter(e => e.meetingId === meetingId);
+        const vibe = getMeetingVibe(meetingId);
         const lines = [
           `# 1:1 with ${member?.name || 'Team Member'} — ${mtg.date}`,
           member?.role ? `**Role:** ${member.role}` : '',
           mtg.title ? `**Focus:** ${mtg.title}` : '',
+          vibe ? `**Vibe:** ${VIBE_MAP[vibe.score]?.label} (${vibe.score}/5)` : '',
           '',
           ...CATEGORIES.flatMap(cat => {
             const group = entries.filter(e => e.category === cat.id);
@@ -2472,6 +2921,7 @@
         updateStoragePill();
 
         if (state.view === 'overview') renderOverview();
+        else if (state.view === 'reports') renderReportsView();
         else if (state.view === 'followups') renderFollowUpsView();
         else if (state.view === 'topics') renderTopicBankView();
         else if (state.view === 'member') renderMemberWorkspace();
@@ -2484,6 +2934,7 @@
           return;
         }
         if (state.view === 'overview') el.textContent = 'Overview';
+        else if (state.view === 'reports') el.textContent = 'Reports & Vibes';
         else if (state.view === 'followups') el.textContent = 'Follow-Ups & Reminders';
         else if (state.view === 'topics') el.textContent = 'Topic Bank';
         else if (state.view === 'member') {
@@ -2502,6 +2953,17 @@
         badgeOverview.textContent = String(alertCount);
         badgeOverview.style.display = alertCount > 0 ? 'inline-block' : 'none';
 
+        const curMonthVibes = getMonthlyVibeStats(currentMonthISO());
+        const badgeVibe = document.getElementById('badgeTeamVibe');
+        if (badgeVibe) {
+          if (curMonthVibes.avg !== null) {
+            badgeVibe.textContent = `${curMonthVibes.avg.toFixed(1)}/5`;
+            badgeVibe.style.display = 'inline-block';
+          } else {
+            badgeVibe.style.display = 'none';
+          }
+        }
+
         const badgeFUs = document.getElementById('badgeOpenFollowups');
         badgeFUs.textContent = String(openFUs.length);
         badgeFUs.style.display = openFUs.length > 0 ? 'inline-block' : 'none';
@@ -2509,7 +2971,7 @@
 
         document.getElementById('badgeTopicCount').textContent = String(state.data.topics.length);
 
-        ['overview', 'followups', 'topics'].forEach(v => {
+        ['overview', 'reports', 'followups', 'topics'].forEach(v => {
           const btn = document.querySelector(`.nav-item[data-view="${v}"]`);
           if (btn) btn.classList.toggle('active', state.view === v);
         });
@@ -2526,6 +2988,7 @@
           const openCount = getMemberOpenFollowUps(m.id).length;
           const hasOverdue = getMemberOpenFollowUps(m.id).some(isOverdue);
           const lastDate = getMemberLastMeetingDate(m.id);
+          const latestVibe = getMemberLatestVibe(m.id);
           const stale = isMemberStale(m);
           const dateLabel = m.nextMeetingDate
             ? `Next: ${formatDateShort(m.nextMeetingDate)}`
@@ -2537,7 +3000,10 @@
             <button type="button" class="member-nav-item ${state.view === 'member' && state.selectedMemberId === m.id ? 'active' : ''}" data-select-member="${escapeHtml(m.id)}">
               <span class="avatar" style="background:${getAvatarColor(m.id)}">${escapeHtml(getInitials(m.name))}</span>
               <span class="member-nav-info">
-                <div class="member-nav-name">${escapeHtml(m.name)}</div>
+                <div class="member-nav-name" style="display:flex;align-items:center;gap:6px;">
+                  <span style="overflow:hidden;text-overflow:ellipsis;">${escapeHtml(m.name)}</span>
+                  ${latestVibe ? `<span class="vibe-dot vibe-${latestVibe.score}" title="Latest vibe: ${escapeHtml(VIBE_MAP[latestVibe.score]?.label || '')} (${escapeHtml(latestVibe.date)})"></span>` : ''}
+                </div>
                 <div class="member-nav-meta ${stale ? 'stale' : ''}">${escapeHtml(m.role ? m.role + ' · ' : '')}${escapeHtml(dateLabel)}</div>
               </span>
               ${openCount > 0 ? `<span class="nav-badge ${hasOverdue ? 'danger' : 'warn'}" title="${openCount} pending follow-up(s)">${openCount}</span>` : ''}
@@ -2901,6 +3367,307 @@
         `;
       }
 
+      /* ---- Reports & Vibes Dashboard ---- */
+      function renderReportsView() {
+        const main = document.getElementById('mainArea');
+        const ym = state.reportMonth || currentMonthISO();
+        state.reportMonth = ym;
+
+        const months6 = getLastNMonths(ym, 6);
+        const monthlyStats = months6.map(m => getMonthlyVibeStats(m));
+        const curStats = monthlyStats[monthlyStats.length - 1];
+        const prevStats = monthlyStats[monthlyStats.length - 2];
+        const curMeta = curStats.avg !== null ? getVibeMetaForScore(curStats.avg) : null;
+        const delta = (curStats.avg !== null && prevStats?.avg !== null) ? (curStats.avg - prevStats.avg) : null;
+
+        const members = [...state.data.members].sort((a, b) => a.name.localeCompare(b.name));
+        const uniqueMembersWithVibe = new Set(curStats.items.map(v => v.memberId)).size;
+        const coveragePct = members.length ? Math.round((uniqueMembersWithVibe / members.length) * 100) : 0;
+
+        const monthMeetings = state.data.meetings.filter(m => (m.date || '').startsWith(ym));
+        const monthEntries = state.data.entries.filter(e => (e.date || '').startsWith(ym));
+        const monthWins = monthEntries.filter(e => e.category === 'wins');
+        const monthBlockersIssues = monthEntries.filter(e => e.category === 'blockers' || e.category === 'issues');
+
+        const allFUs = state.data.entries.filter(e => e.followUp);
+        const openFUs = allFUs.filter(e => !e.followUpResolved);
+        const overdueFUs = openFUs.filter(isOverdue);
+        const resolvedFUs = allFUs.filter(e => e.followUpResolved);
+        const resolutionRate = allFUs.length ? Math.round((resolvedFUs.length / allFUs.length) * 100) : 100;
+
+        const fuTab = state.reportFollowUpStatus || 'all';
+        const displayedFUs = allFUs.filter(e => {
+          if (fuTab === 'open') return !e.followUpResolved;
+          if (fuTab === 'overdue') return isOverdue(e);
+          if (fuTab === 'resolved') return e.followUpResolved;
+          return true;
+        }).sort((a, b) => {
+          if (a.followUpResolved !== b.followUpResolved) return a.followUpResolved ? 1 : -1;
+          return (a.followUpDueDate || '9999-99-99').localeCompare(b.followUpDueDate || '9999-99-99');
+        });
+
+        const totalNotesMonth = monthEntries.length || 1;
+
+        main.innerHTML = `
+          <div class="container">
+            <div class="page-header">
+              <div>
+                <h1 class="page-title">Reports &amp; Team Vibes</h1>
+                <p class="page-subtitle">Monthly team sentiment, follow-up accountability, wins, and blockers for <strong>${escapeHtml(formatMonthLabel(ym, true))}</strong>.</p>
+              </div>
+              <div class="page-actions">
+                <button type="button" class="btn btn-sm" data-report-month="${escapeHtml(shiftMonthISO(ym, -1))}" title="Previous month">← Prev</button>
+                <input type="month" class="input" id="reportMonthPicker" value="${escapeHtml(ym)}" style="width:152px;padding:5px 9px;font-size:12.5px;font-family:var(--font-mono);">
+                <button type="button" class="btn btn-sm" data-report-month="${escapeHtml(shiftMonthISO(ym, 1))}" title="Next month">Next →</button>
+                <button type="button" class="btn btn-primary btn-sm" id="exportMonthlyReportBtn">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                  Export Report .md
+                </button>
+              </div>
+            </div>
+
+            <!-- Executive KPI Strip -->
+            <div class="kpi-grid">
+              <div class="kpi-card ${curStats.avg !== null && curStats.avg < 2.6 ? 'alert' : ''}">
+                <div class="kpi-label">
+                  <span>Team Avg Vibe (${escapeHtml(formatMonthLabel(ym))})</span>
+                  ${curMeta ? `<span class="vibe-dot vibe-${curMeta.score}"></span>` : ''}
+                </div>
+                <div class="kpi-value">
+                  ${curStats.avg !== null ? `${curStats.avg.toFixed(1)}<span style="font-size:14px;font-weight:500;color:var(--text-muted)"> / 5</span>` : '—'}
+                </div>
+                <div style="font-size:11.5px;color:var(--text-muted);margin-top:4px;">
+                  ${curMeta ? escapeHtml(curMeta.label) : 'No vibes logged yet'}
+                  ${delta !== null ? ` · <span style="color:${delta >= 0 ? 'var(--cat-wins)' : 'var(--cat-blockers)'}">${delta >= 0 ? '+' : ''}${delta.toFixed(2)} vs prev mo</span>` : ''}
+                </div>
+              </div>
+
+              <div class="kpi-card">
+                <div class="kpi-label">Vibe Check-Ins</div>
+                <div class="kpi-value">${curStats.count}</div>
+                <div style="font-size:11.5px;color:var(--text-muted);margin-top:4px;">${uniqueMembersWithVibe}/${members.length} members (${coveragePct}% covered)</div>
+              </div>
+
+              <div class="kpi-card">
+                <div class="kpi-label">1:1s &amp; Notes Logged</div>
+                <div class="kpi-value">${monthMeetings.length} <span style="font-size:14px;font-weight:500;color:var(--text-muted)">1:1s</span></div>
+                <div style="font-size:11.5px;color:var(--text-muted);margin-top:4px;">${monthEntries.length} notes · ${monthWins.length} wins · ${monthEntries.filter(e => e.category === 'blockers').length} blockers</div>
+              </div>
+
+              <div class="kpi-card ${overdueFUs.length > 0 ? 'alert' : ''}">
+                <div class="kpi-label">Follow-Up Completion</div>
+                <div class="kpi-value">${resolutionRate}%</div>
+                <div style="font-size:11.5px;color:var(--text-muted);margin-top:4px;">${openFUs.length} open (${overdueFUs.length} overdue) · ${resolvedFUs.length} resolved</div>
+              </div>
+            </div>
+
+            <!-- 6-Month Team General Feelings Trend + Selected Month Sentiment Breakdown -->
+            <div class="dashboard-grid">
+              <section class="card">
+                <div class="card-header">
+                  <h2 class="card-title">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--accent)"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+                    Team General Feelings — 6-Month Trend
+                  </h2>
+                  <span style="font-size:12px;color:var(--text-muted);">Click a month to inspect</span>
+                </div>
+                <div class="card-body">
+                  <div class="vibes-chart-grid">
+                    ${monthlyStats.map(ms => {
+                      const pct = ms.avg !== null ? Math.round((ms.avg / 5) * 100) : 0;
+                      const meta = getVibeMetaForScore(ms.avg);
+                      return `
+                        <button type="button" class="vibes-month-col ${ms.ym === ym ? 'active' : ''}" data-report-month="${escapeHtml(ms.ym)}" title="${escapeHtml(formatMonthLabel(ms.ym, true))}: ${ms.avg !== null ? ms.avg.toFixed(2) + '/5 (' + ms.count + ' check-ins)' : 'No vibes logged'}">
+                          <div class="vibes-month-score">${ms.avg !== null ? ms.avg.toFixed(1) : '—'}</div>
+                          <div class="vibes-bar-track">
+                            ${ms.avg !== null ? `<div class="vibes-bar-fill" style="height:${pct}%;background:${meta.color};"></div>` : ''}
+                          </div>
+                          <div class="vibes-month-label">${escapeHtml(formatMonthLabel(ms.ym))}</div>
+                          <div class="vibes-month-count">${ms.count} log${ms.count === 1 ? '' : 's'}</div>
+                        </button>
+                      `;
+                    }).join('')}
+                  </div>
+                </div>
+              </section>
+
+              <section class="card">
+                <div class="card-header">
+                  <h2 class="card-title">Sentiment &amp; Notes Mix (${escapeHtml(formatMonthLabel(ym))})</h2>
+                </div>
+                <div class="card-body" style="display:flex;flex-direction:column;gap:16px;">
+                  <div>
+                    <div style="font-size:12px;font-weight:600;color:var(--text-secondary);margin-bottom:8px;">Vibe Distribution (${curStats.count} total)</div>
+                    ${curStats.count === 0 ? `
+                      <div style="font-size:12.5px;color:var(--text-muted);">No vibes captured in ${escapeHtml(formatMonthLabel(ym, true))}. Open any team member to log a 1-click vibe check.</div>
+                    ` : `
+                      <div class="stacked-bar" style="margin-bottom:10px;">
+                        ${VIBES.map(v => {
+                          const c = curStats.counts[v.score];
+                          if (!c) return '';
+                          return `<div class="stacked-seg" style="width:${(c / curStats.count) * 100}%;background:${v.color};" title="${v.label}: ${c}"></div>`;
+                        }).join('')}
+                      </div>
+                      <div style="display:flex;flex-direction:column;gap:6px;">
+                        ${VIBES.map(v => {
+                          const c = curStats.counts[v.score];
+                          const p = Math.round((c / curStats.count) * 100);
+                          return `
+                            <div style="display:flex;align-items:center;justify-content:space-between;font-size:12.5px;">
+                              <span style="display:inline-flex;align-items:center;gap:6px;color:var(--text-secondary);">
+                                <span class="vibe-dot vibe-${v.score}"></span> ${v.label}
+                              </span>
+                              <span style="font-family:var(--font-mono);color:var(--text-primary);">${c} <span style="color:var(--text-muted)">(${p}%)</span></span>
+                            </div>
+                          `;
+                        }).join('')}
+                      </div>
+                    `}
+                  </div>
+
+                  <div style="padding-top:12px;border-top:1px solid var(--border-subtle);">
+                    <div style="font-size:12px;font-weight:600;color:var(--text-secondary);margin-bottom:8px;">Notes by Category (${monthEntries.length} total)</div>
+                    <div class="stacked-bar" style="margin-bottom:10px;">
+                      ${CATEGORIES.map(cat => {
+                        const c = monthEntries.filter(e => e.category === cat.id).length;
+                        if (!c) return '';
+                        return `<div class="stacked-seg" style="width:${(c / totalNotesMonth) * 100}%;background:var(--cat-${cat.id});" title="${cat.label}: ${c}"></div>`;
+                      }).join('')}
+                    </div>
+                    <div style="display:flex;flex-wrap:wrap;gap:6px;">
+                      ${CATEGORIES.map(cat => {
+                        const c = monthEntries.filter(e => e.category === cat.id).length;
+                        return `<span class="cat-badge cat-${cat.id}">${cat.label}: ${c}</span>`;
+                      }).join('')}
+                    </div>
+                  </div>
+                </div>
+              </section>
+            </div>
+
+            <!-- Per-Member Monthly Vibes & Health Matrix -->
+            <section class="card" style="margin-bottom:18px;">
+              <div class="card-header">
+                <h2 class="card-title">Team Member Pulse &amp; Monthly Vibes Matrix</h2>
+                <span style="font-size:12px;color:var(--text-muted);">Average vibe score by month</span>
+              </div>
+              ${members.length === 0 ? `
+                <div class="empty-state">Add team members to view their monthly vibes and reporting metrics.</div>
+              ` : `
+                <div class="report-table-wrap">
+                  <table class="report-table">
+                    <thead>
+                      <tr>
+                        <th>Team Member</th>
+                        ${months6.map(m => `<th style="text-align:center;${m === ym ? 'color:var(--accent)' : ''}">${escapeHtml(formatMonthLabel(m))}</th>`).join('')}
+                        <th style="text-align:center;">1:1s (${escapeHtml(formatMonthLabel(ym))})</th>
+                        <th style="text-align:center;">Wins</th>
+                        <th style="text-align:center;">Open F/Us</th>
+                        <th style="text-align:center;">Blockers</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      ${members.map(m => {
+                        const mMtgs = monthMeetings.filter(x => x.memberId === m.id).length;
+                        const mWins = monthWins.filter(x => x.memberId === m.id).length;
+                        const mOpenFUs = getMemberOpenFollowUps(m.id).length;
+                        const mBlockers = state.data.entries.filter(e => e.memberId === m.id && e.category === 'blockers' && !e.followUpResolved).length;
+                        return `
+                          <tr>
+                            <td>
+                              <button type="button" class="btn btn-ghost btn-sm" style="padding:0;font-weight:600;color:var(--text-primary);text-align:left;" data-select-member="${escapeHtml(m.id)}">
+                                ${escapeHtml(m.name)}
+                              </button>
+                              <div style="font-size:11.5px;color:var(--text-muted);">${escapeHtml(m.role || '')}</div>
+                            </td>
+                            ${months6.map(mo => {
+                              const mv = getMonthlyVibeStats(mo, m.id);
+                              if (mv.avg === null) return `<td style="text-align:center;color:var(--text-muted);">—</td>`;
+                              const meta = getVibeMetaForScore(mv.avg);
+                              return `<td style="text-align:center;"><span class="vibe-pill vibe-${meta.score}" title="${escapeHtml(meta.label)} (${mv.count} log${mv.count === 1 ? '' : 's'})">${mv.avg.toFixed(1)}</span></td>`;
+                            }).join('')}
+                            <td style="text-align:center;font-family:var(--font-mono);">${mMtgs}</td>
+                            <td style="text-align:center;font-family:var(--font-mono);color:var(--cat-wins);">${mWins}</td>
+                            <td style="text-align:center;font-family:var(--font-mono);${mOpenFUs > 0 ? 'color:var(--cat-issues);font-weight:600;' : ''}">${mOpenFUs}</td>
+                            <td style="text-align:center;font-family:var(--font-mono);${mBlockers > 0 ? 'color:var(--cat-blockers);font-weight:600;' : ''}">${mBlockers}</td>
+                          </tr>
+                        `;
+                      }).join('')}
+                    </tbody>
+                  </table>
+                </div>
+              `}
+            </section>
+
+            <!-- All Follow-Up Items (Reportable Summary) -->
+            <section class="card" style="margin-bottom:18px;">
+              <div class="card-header" style="flex-wrap:wrap;">
+                <h2 class="card-title">All Follow-Up Items (${allFUs.length})</h2>
+                <div class="filter-pills">
+                  ${[
+                    ['all', `All (${allFUs.length})`],
+                    ['open', `Open (${openFUs.length})`],
+                    ['overdue', `Overdue (${overdueFUs.length})`],
+                    ['resolved', `Resolved (${resolvedFUs.length})`]
+                  ].map(([val, label]) => `
+                    <button type="button" class="cat-pill-btn ${fuTab === val ? 'active' : ''}" data-cat="all" data-report-fu-status="${val}">${label}</button>
+                  `).join('')}
+                </div>
+              </div>
+              <div class="carryover-list">
+                ${displayedFUs.length === 0 ? `
+                  <div class="empty-state" style="padding:24px;">No follow-up items in this category.</div>
+                ` : displayedFUs.map(e => renderFollowUpRow(e, true)).join('')}
+              </div>
+            </section>
+
+            <!-- Monthly Wins & Blockers/Issues Rollups -->
+            <div class="dashboard-grid">
+              <section class="card">
+                <div class="card-header">
+                  <h2 class="card-title" style="color:var(--cat-wins);">
+                    ${CAT_MAP.wins.icon} Wins &amp; Kudos (${escapeHtml(formatMonthLabel(ym))})
+                  </h2>
+                  <span class="nav-badge">${monthWins.length}</span>
+                </div>
+                <div class="note-list">
+                  ${monthWins.length === 0 ? `
+                    <div class="empty-state" style="padding:22px;">No wins logged in ${escapeHtml(formatMonthLabel(ym, true))}.</div>
+                  ` : monthWins.map(e => renderNoteItem(e, { showMember: true, showDate: true })).join('')}
+                </div>
+              </section>
+
+              <section class="card">
+                <div class="card-header">
+                  <h2 class="card-title" style="color:var(--cat-blockers);">
+                    ${CAT_MAP.blockers.icon} Blockers &amp; Issues (${escapeHtml(formatMonthLabel(ym))})
+                  </h2>
+                  <span class="nav-badge ${monthBlockersIssues.length ? 'danger' : ''}">${monthBlockersIssues.length}</span>
+                </div>
+                <div class="note-list">
+                  ${monthBlockersIssues.length === 0 ? `
+                    <div class="empty-state" style="padding:22px;">No blockers or issues logged in ${escapeHtml(formatMonthLabel(ym, true))}.</div>
+                  ` : monthBlockersIssues.map(e => renderNoteItem(e, { showMember: true, showDate: true })).join('')}
+                </div>
+              </section>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderVibePicker(activeScore, dataAttrName, targetId, compact = false) {
+        return `
+          <div class="vibe-picker" role="group" aria-label="Employee Vibe">
+            ${VIBES.map(v => `
+              <button type="button" class="vibe-btn ${compact ? 'compact' : ''} ${activeScore === v.score ? 'active' : ''}" data-vibe="${v.score}" ${dataAttrName}="${escapeHtml(targetId)}" data-vibe-score="${v.score}" title="${escapeHtml(v.label)} (${v.score}/5) — ${escapeHtml(v.desc)}">
+                ${v.icon}
+                ${compact ? '' : `<span>${v.label}</span>`}
+              </button>
+            `).join('')}
+          </div>
+        `;
+      }
+
       /* ---- Member 1:1 Workspace ---- */
       function renderMemberWorkspace() {
         const main = document.getElementById('mainArea');
@@ -2914,6 +3681,8 @@
         const openFUs = getMemberOpenFollowUps(member.id);
         const meetings = getMemberMeetings(member.id);
         const suggestions = getSuggestedTopicsForMember(member, 4);
+        const latestVibe = getMemberLatestVibe(member.id);
+        const todayVibe = (state.data.vibes || []).find(v => v.memberId === member.id && v.date === todayISO()) || null;
         const allMemberEntries = state.data.entries.filter(e => e.memberId === member.id);
         const f = state.memberFilter;
         const hasActiveFilter = f.category !== 'all' || Boolean(f.query.trim()) || Boolean(f.from) || Boolean(f.to);
@@ -2931,7 +3700,10 @@
               <div style="display:flex;align-items:center;gap:14px;">
                 <div class="avatar lg" style="background:${getAvatarColor(member.id)}">${escapeHtml(getInitials(member.name))}</div>
                 <div>
-                  <h1 class="page-title">${escapeHtml(member.name)}</h1>
+                  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                    <h1 class="page-title">${escapeHtml(member.name)}</h1>
+                    ${latestVibe ? `<span class="vibe-pill vibe-${latestVibe.score}" title="Latest recorded vibe on ${escapeHtml(latestVibe.date)}">${VIBE_MAP[latestVibe.score].icon} ${escapeHtml(VIBE_MAP[latestVibe.score].label)} · ${escapeHtml(latestVibe.date)}</span>` : ''}
+                  </div>
                   <p class="page-subtitle">
                     ${escapeHtml(member.role || 'Team Member')}
                     · Cadence: every ${member.cadenceDays || 14}d
@@ -2954,6 +3726,15 @@
                 </button>
               </div>
             </div>
+
+            <!-- Quick Vibe Check Bar -->
+            <section class="quick-vibe-bar" aria-label="Quick Vibe Check">
+              <div style="display:flex;align-items:center;gap:8px;">
+                <span style="font-size:13px;font-weight:600;color:var(--text-primary);">Quick Vibe Check</span>
+                <span style="font-size:12px;color:var(--text-muted);">How is ${escapeHtml(member.name.split(' ')[0])} feeling today?</span>
+              </div>
+              ${renderVibePicker(todayVibe?.score || null, 'data-quick-vibe-member', member.id, false)}
+            </section>
 
             <!-- Pinned Pending Follow-Ups & Carryover Panel -->
             ${openFUs.length > 0 ? `
@@ -3061,6 +3842,7 @@
               if (hasActiveFilter && mtgEntries.length === 0) return '';
 
               const isComposerOpen = state.openComposerMeetingId === mtg.id;
+              const mtgVibe = getMeetingVibe(mtg.id);
 
               return `
                 <article class="meeting-card">
@@ -3070,7 +3852,11 @@
                       <span class="meeting-title-text">${escapeHtml(mtg.title || formatDateShort(mtg.date))}</span>
                       <span class="nav-badge">${mtgEntries.length} note${mtgEntries.length === 1 ? '' : 's'}</span>
                     </div>
-                    <div style="display:flex;align-items:center;gap:6px;">
+                    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                      <div style="display:inline-flex;align-items:center;gap:6px;" title="Session vibe">
+                        <span style="font-size:11.5px;color:var(--text-muted);">Vibe:</span>
+                        ${renderVibePicker(mtgVibe?.score || null, 'data-meeting-vibe', mtg.id, true)}
+                      </div>
                       <button type="button" class="btn btn-sm" data-toggle-composer="${escapeHtml(mtg.id)}">
                         ${isComposerOpen ? 'Hide Composer' : '+ Add Note'}
                       </button>
@@ -3717,9 +4503,11 @@
           const backupMembers = [...state.data.members];
           const backupMeetings = [...state.data.meetings];
           const backupEntries = [...state.data.entries];
+          const backupVibes = [...(state.data.vibes || [])];
           state.data.members = state.data.members.filter(x => x.id !== delMemberId);
           state.data.meetings = state.data.meetings.filter(x => x.memberId !== delMemberId);
           state.data.entries = state.data.entries.filter(x => x.memberId !== delMemberId);
+          state.data.vibes = (state.data.vibes || []).filter(x => x.memberId !== delMemberId);
           state.view = 'overview';
           state.selectedMemberId = null;
           scheduleAutoSave();
@@ -3728,6 +4516,7 @@
             state.data.members = backupMembers;
             state.data.meetings = backupMeetings;
             state.data.entries = backupEntries;
+            state.data.vibes = backupVibes;
             scheduleAutoSave();
             renderAll();
           });
@@ -4004,6 +4793,31 @@
 
         const topicTheme = t.closest('[data-topic-theme]')?.dataset.topicTheme;
         if (topicTheme) { state.topicFilter.theme = topicTheme; renderTopicBankView(); return; }
+
+        // Quick Vibe & Session Vibe clicks
+        const quickVibeBtn = t.closest('[data-quick-vibe-member]');
+        if (quickVibeBtn) {
+          setMemberQuickVibe(quickVibeBtn.dataset.quickVibeMember, Number(quickVibeBtn.dataset.vibeScore));
+          return;
+        }
+
+        const mtgVibeBtn = t.closest('[data-meeting-vibe]');
+        if (mtgVibeBtn) {
+          setMeetingVibe(mtgVibeBtn.dataset.meetingVibe, Number(mtgVibeBtn.dataset.vibeScore));
+          return;
+        }
+
+        // Reports & Vibes dashboard actions
+        const reportMonth = t.closest('[data-report-month]')?.dataset.reportMonth;
+        if (reportMonth) { state.reportMonth = reportMonth; renderReportsView(); return; }
+
+        const reportFuStatus = t.closest('[data-report-fu-status]')?.dataset.reportFuStatus;
+        if (reportFuStatus) { state.reportFollowUpStatus = reportFuStatus; renderReportsView(); return; }
+
+        if (t.closest('#exportMonthlyReportBtn')) {
+          exportMonthlyReportMarkdown(state.reportMonth || currentMonthISO());
+          return;
+        }
       }
 
       function handleMainChange(e) {
@@ -4045,6 +4859,7 @@
         }
 
         // Date & select filters
+        if (t.id === 'reportMonthPicker' && t.value) { state.reportMonth = t.value; renderReportsView(); return; }
         if (t.id === 'memberFilterFrom') { state.memberFilter.from = t.value; renderMemberWorkspace(); return; }
         if (t.id === 'memberFilterTo') { state.memberFilter.to = t.value; renderMemberWorkspace(); return; }
         if (t.id === 'globalFilterFrom') { state.globalFilter.from = t.value; renderOverview(); return; }
