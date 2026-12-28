@@ -4674,8 +4674,9 @@
         }
         if (!lines.length) {
           const fallbackAgenda = state.data?.settings?.icsDefaults?.defaultAgenda || DEFAULT_ICS_SETTINGS.defaultAgenda;
+          const firstName = String(member.name || '').trim().split(/\s+/)[0] || member.name;
           const resolvedAgenda = fallbackAgenda
-            .replace(/\{name\}/gi, member.name)
+            .replace(/\{name\}/gi, firstName)
             .replace(/\{role\}/gi, member.role || '');
           lines.push(resolvedAgenda);
         }
@@ -4744,8 +4745,9 @@
         const ics = state.data?.settings?.icsDefaults || DEFAULT_ICS_SETTINGS;
 
         const titleTpl = ics.titleTemplate || '1:1 — {name}';
+        const firstName = String(m.name || '').trim().split(/\s+/)[0] || m.name;
         const resolvedTitle = titleTpl
-          .replace(/\{name\}/gi, m.name)
+          .replace(/\{name\}/gi, firstName)
           .replace(/\{role\}/gi, m.role || '');
 
         document.getElementById('schedTitleInput').value = resolvedTitle.trim() || `1:1 — ${m.name}`;
@@ -5066,8 +5068,9 @@
           const location = document.getElementById('schedLocationInput').value.trim();
           const attendeeEmail = document.getElementById('schedEmailInput').value.trim();
           const rawDescription = document.getElementById('schedAgendaInput').value.trim();
+          const firstName = m ? (String(m.name || '').trim().split(/\s+/)[0] || m.name) : '';
           const description = m
-            ? rawDescription.replace(/\{name\}/gi, m.name).replace(/\{role\}/gi, m.role || '')
+            ? rawDescription.replace(/\{name\}/gi, firstName).replace(/\{role\}/gi, m.role || '')
             : rawDescription;
           const reminderMin = Number(document.getElementById('schedReminderSelect').value) || 0;
           const updateNext = document.getElementById('schedUpdateNextDate').checked;
