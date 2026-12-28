@@ -1891,11 +1891,11 @@
     </form>
   </dialog>
 
-  <!-- 1:1 Scheduler Helper (.ics Generator) Dialog -->
+  <!-- 1:1 Scheduler Helper (Outlook Invite / .ics) Dialog -->
   <dialog id="schedulerDialog" closedby="any" aria-labelledby="schedulerDialogTitle">
     <form id="schedulerForm" method="dialog">
       <div class="dialog-header">
-        <h1 class="dialog-title" id="schedulerDialogTitle">Schedule 1:1 (.ics Calendar Invite)</h1>
+        <h1 class="dialog-title" id="schedulerDialogTitle">Schedule 1:1 (Outlook Invite)</h1>
         <button type="button" class="btn btn-ghost btn-icon sm" data-close-dialog="schedulerDialog" aria-label="Close">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
         </button>
@@ -1907,14 +1907,14 @@
             <select class="select" id="schedMemberSelect" required></select>
           </div>
           <div class="form-field">
-            <label class="form-label" for="schedEmailInput">Attendee Email * <span style="font-weight:400;color:var(--text-muted)">(opens Outlook invite)</span></label>
+            <label class="form-label" for="schedEmailInput">Attendee Email * <span style="font-weight:400;color:var(--text-muted)">(pre-fills To)</span></label>
             <input type="email" class="input" id="schedEmailInput" required placeholder="teammate@company.com">
           </div>
         </div>
 
         <div class="form-field">
           <label class="form-label" for="schedTitleInput">Event Title *</label>
-          <input class="input" id="schedTitleInput" required placeholder="1:1 — Jordan Patel">
+          <input class="input" id="schedTitleInput" required placeholder="1:1 — Jordan">
         </div>
 
         <div class="form-row">
@@ -1968,16 +1968,16 @@
           <span>Also update this member's "Next Scheduled 1:1" date &amp; email</span>
         </label>
       </div>
-      <div class="dialog-footer" style="justify-content:space-between;">
+      <div class="dialog-footer" style="justify-content:space-between;flex-wrap:wrap;">
         <button type="button" class="btn btn-ghost btn-sm" id="schedCopyAgendaBtn" title="Copy agenda text to clipboard">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
           Copy Agenda
         </button>
-        <div style="display:flex;gap:8px;">
-          <button type="button" class="btn" data-close-dialog="schedulerDialog">Cancel</button>
-          <button type="submit" class="btn btn-primary">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-            Download Outlook .ics
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn" id="schedDownloadIcsBtn" title="Download single-event .ics file">Download .ics</button>
+          <button type="submit" class="btn btn-primary" title="Open a pre-filled Outlook meeting invite window">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            Open in Outlook
           </button>
         </div>
       </div>
@@ -2249,10 +2249,11 @@
       };
 
       const DEFAULT_ICS_SETTINGS = {
+        outlookProvider: 'office', // 'office' (Microsoft 365 Work) | 'live' (Personal Outlook)
         titleTemplate: '1:1 — {name}',
         startTime: '10:00',
         durationMin: 30,
-        recurrence: 'match_cadence', // 'match_cadence' | 'none' | 'weekly' | 'biweekly' | 'triweekly' | 'monthly'
+        recurrence: 'none',
         location: '',
         reminderMin: 15,
         organizerName: '',
@@ -2359,6 +2360,7 @@
               ? Boolean(raw.settings.suggestedTopicsCollapsed)
               : true,
             icsDefaults: {
+              outlookProvider: rawIcs.outlookProvider === 'live' ? 'live' : 'office',
               titleTemplate: String(rawIcs.titleTemplate || DEFAULT_ICS_SETTINGS.titleTemplate),
               startTime: String(rawIcs.startTime || DEFAULT_ICS_SETTINGS.startTime),
               durationMin: Number(rawIcs.durationMin) || DEFAULT_ICS_SETTINGS.durationMin,
@@ -3367,7 +3369,7 @@
                             <div style="font-size:12px;color:var(--cat-issues);">${last ? `${days} days since last 1:1 (${last})` : 'No 1:1 recorded yet'}</div>
                           </div>
                           <div style="display:flex;align-items:center;gap:6px;">
-                            <button type="button" class="btn btn-sm" data-schedule-member="${escapeHtml(m.id)}" title="Download .ics calendar invite">Schedule .ics</button>
+                            <button type="button" class="btn btn-sm" data-schedule-member="${escapeHtml(m.id)}" title="Open Outlook invite or download .ics">Schedule 1:1</button>
                             <button type="button" class="btn btn-sm btn-primary" data-quick-start-1on1="${escapeHtml(m.id)}">Start 1:1</button>
                           </div>
                         </div>
@@ -4055,15 +4057,24 @@
                   </div>
                 </div>
 
-                <div class="form-field">
-                  <label class="form-label" for="adminIcsReminder">Default Reminder</label>
-                  <select class="select" id="adminIcsReminder">
-                    <option value="0" ${ics.reminderMin === 0 ? 'selected' : ''}>No reminder</option>
-                    <option value="5" ${ics.reminderMin === 5 ? 'selected' : ''}>5 minutes before</option>
-                    <option value="10" ${ics.reminderMin === 10 ? 'selected' : ''}>10 minutes before</option>
-                    <option value="15" ${ics.reminderMin === 15 ? 'selected' : ''}>15 minutes before</option>
-                    <option value="30" ${ics.reminderMin === 30 ? 'selected' : ''}>30 minutes before</option>
-                  </select>
+                <div class="form-row">
+                  <div class="form-field">
+                    <label class="form-label" for="adminIcsOutlookProvider">Outlook Account Type</label>
+                    <select class="select" id="adminIcsOutlookProvider">
+                      <option value="office" ${ics.outlookProvider !== 'live' ? 'selected' : ''}>Work / Microsoft 365 (outlook.office.com)</option>
+                      <option value="live" ${ics.outlookProvider === 'live' ? 'selected' : ''}>Personal Outlook (outlook.live.com)</option>
+                    </select>
+                  </div>
+                  <div class="form-field">
+                    <label class="form-label" for="adminIcsReminder">Default Reminder</label>
+                    <select class="select" id="adminIcsReminder">
+                      <option value="0" ${ics.reminderMin === 0 ? 'selected' : ''}>No reminder</option>
+                      <option value="5" ${ics.reminderMin === 5 ? 'selected' : ''}>5 minutes before</option>
+                      <option value="10" ${ics.reminderMin === 10 ? 'selected' : ''}>10 minutes before</option>
+                      <option value="15" ${ics.reminderMin === 15 ? 'selected' : ''}>15 minutes before</option>
+                      <option value="30" ${ics.reminderMin === 30 ? 'selected' : ''}>30 minutes before</option>
+                    </select>
+                  </div>
                 </div>
 
                 <div class="form-field">
@@ -4167,9 +4178,9 @@
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
                   New 1:1 Session
                 </button>
-                <button type="button" class="btn" data-schedule-member="${escapeHtml(member.id)}" title="Generate .ics calendar invite for this team member">
+                <button type="button" class="btn" data-schedule-member="${escapeHtml(member.id)}" title="Open a pre-filled Outlook meeting invite or download .ics">
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-                  Schedule .ics
+                  Schedule 1:1
                 </button>
                 <button type="button" class="btn" data-export-member-md="${escapeHtml(member.id)}" title="Export full history to Markdown">
                   Export .md
@@ -4739,6 +4750,29 @@
         return rawLines.map(foldIcsLine).join('\r\n') + '\r\n';
       }
 
+      function buildOutlookComposeUrl({ title, date, time, durationMin, location, attendeeEmail, description, provider }) {
+        const [y, mo, d] = date.split('-').map(Number);
+        const [h, mi] = (time || '10:00').split(':').map(Number);
+        const startDt = new Date(y, mo - 1, d, h || 0, mi || 0, 0);
+        const endDt = new Date(y, mo - 1, d, h || 0, (mi || 0) + (Number(durationMin) || 30), 0);
+
+        const baseUrl = provider === 'live'
+          ? 'https://outlook.live.com/calendar/0/deeplink/compose'
+          : 'https://outlook.office.com/calendar/0/deeplink/compose';
+
+        const params = new URLSearchParams({
+          path: '/calendar/action/compose',
+          rru: 'addevent',
+          subject: title || '1:1',
+          startdt: startDt.toISOString(),
+          enddt: endDt.toISOString()
+        });
+        if (description && description.trim()) params.set('body', description.trim());
+        if (location && location.trim()) params.set('location', location.trim());
+        if (attendeeEmail && attendeeEmail.trim()) params.set('to', attendeeEmail.trim());
+        return `${baseUrl}?${params.toString()}`;
+      }
+
       function populateSchedulerForMember(memberId) {
         const m = getMemberById(memberId);
         if (!m) return;
@@ -5057,49 +5091,75 @@
           }
         });
 
-        document.getElementById('schedulerForm').addEventListener('submit', (e) => {
-          e.preventDefault();
+        function readSchedulerFormValues() {
           const memberId = document.getElementById('schedMemberSelect').value;
           const m = getMemberById(memberId);
-          const title = document.getElementById('schedTitleInput').value.trim() || `1:1 — ${m?.name || 'Team Member'}`;
+          const firstName = m ? (String(m.name || '').trim().split(/\s+/)[0] || m.name) : '';
+          const title = document.getElementById('schedTitleInput').value.trim() || `1:1 — ${firstName || 'Team Member'}`;
           const date = document.getElementById('schedDateInput').value || todayISO();
           const time = document.getElementById('schedTimeInput').value || '10:00';
           const durationMin = Number(document.getElementById('schedDurationSelect').value) || 30;
           const location = document.getElementById('schedLocationInput').value.trim();
           const attendeeEmail = document.getElementById('schedEmailInput').value.trim();
           const rawDescription = document.getElementById('schedAgendaInput').value.trim();
-          const firstName = m ? (String(m.name || '').trim().split(/\s+/)[0] || m.name) : '';
           const description = m
             ? rawDescription.replace(/\{name\}/gi, firstName).replace(/\{role\}/gi, m.role || '')
             : rawDescription;
           const reminderMin = Number(document.getElementById('schedReminderSelect').value) || 0;
           const updateNext = document.getElementById('schedUpdateNextDate').checked;
+          return { m, title, date, time, durationMin, location, attendeeEmail, description, reminderMin, updateNext };
+        }
 
-          const ics = buildIcsContent({
-            title,
-            date,
-            time,
-            durationMin,
-            location,
-            attendeeName: m?.name || '',
-            attendeeEmail,
-            description,
-            reminderMin
-          });
-
-          const slug = (m?.name || 'meeting').toLowerCase().replace(/[^a-z0-9]+/g, '-');
-          const filename = `1on1-${slug}-${date}.ics`;
-          downloadFile(filename, ics, 'text/calendar;charset=utf-8');
-
+        function commitSchedulerMemberUpdate(m, date, attendeeEmail, updateNext) {
           if (updateNext && m) {
             m.nextMeetingDate = date;
             if (attendeeEmail) m.email = attendeeEmail;
             scheduleAutoSave();
             renderAll();
           }
+        }
 
+        document.getElementById('schedDownloadIcsBtn').addEventListener('click', () => {
+          const form = document.getElementById('schedulerForm');
+          if (!form.reportValidity()) return;
+          const v = readSchedulerFormValues();
+          const ics = buildIcsContent({
+            title: v.title,
+            date: v.date,
+            time: v.time,
+            durationMin: v.durationMin,
+            location: v.location,
+            attendeeName: v.m?.name || '',
+            attendeeEmail: v.attendeeEmail,
+            description: v.description,
+            reminderMin: v.reminderMin
+          });
+          const slug = (v.m?.name || 'meeting').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+          const filename = `1on1-${slug}-${v.date}.ics`;
+          downloadFile(filename, ics, 'text/calendar;charset=utf-8');
+          commitSchedulerMemberUpdate(v.m, v.date, v.attendeeEmail, v.updateNext);
           document.getElementById('schedulerDialog').close();
           showToast(`Downloaded ${filename}`);
+        });
+
+        document.getElementById('schedulerForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const v = readSchedulerFormValues();
+          const provider = state.data?.settings?.icsDefaults?.outlookProvider || 'office';
+          const url = buildOutlookComposeUrl({
+            title: v.title,
+            date: v.date,
+            time: v.time,
+            durationMin: v.durationMin,
+            location: v.location,
+            attendeeEmail: v.attendeeEmail,
+            description: v.description,
+            provider
+          });
+          window.open(url, '_blank', 'noopener,noreferrer');
+          commitSchedulerMemberUpdate(v.m, v.date, v.attendeeEmail, v.updateNext);
+          document.getElementById('schedulerDialog').close();
+          showToast('Opened pre-filled Outlook meeting invite');
         });
 
         // Topic Form Submit
@@ -5854,6 +5914,7 @@
           e.preventDefault();
           state.data.settings.icsDefaults = {
             ...DEFAULT_ICS_SETTINGS,
+            outlookProvider: document.getElementById('adminIcsOutlookProvider').value === 'live' ? 'live' : 'office',
             titleTemplate: document.getElementById('adminIcsTitle').value.trim() || DEFAULT_ICS_SETTINGS.titleTemplate,
             location: document.getElementById('adminIcsLocation').value.trim(),
             startTime: document.getElementById('adminIcsStartTime').value || DEFAULT_ICS_SETTINGS.startTime,
