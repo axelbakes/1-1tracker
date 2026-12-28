@@ -1668,6 +1668,84 @@
       margin-bottom: 18px;
     }
 
+    /* Private badge, #tags, Scratchpad, Goals, Review Brief */
+    .private-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: var(--radius-full);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--cat-blockers);
+      background: var(--cat-blockers-bg);
+      border: 1px solid var(--cat-blockers-border);
+    }
+
+    .tag-chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 7px;
+      border-radius: var(--radius-full);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      transition: background var(--transition);
+    }
+
+    .tag-chip:hover {
+      background: var(--accent);
+      color: var(--text-inverse);
+    }
+
+    .tag-list {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .scratchpad-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      background: var(--bg-input);
+    }
+
+    .goal-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: var(--radius-full);
+      font-size: 11px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .goal-on_track { color: var(--cat-wins); background: var(--cat-wins-bg); border-color: var(--cat-wins-border); }
+    .goal-at_risk { color: var(--cat-issues); background: var(--cat-issues-bg); border-color: var(--cat-issues-border); }
+    .goal-done { color: var(--cat-chat); background: var(--cat-chat-bg); border-color: var(--cat-chat-border); }
+
+    dialog.review-dialog {
+      max-width: 720px;
+    }
+
+    .review-preview {
+      width: 100%;
+      min-height: 280px;
+      max-height: 46vh;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.55;
+      white-space: pre-wrap;
+    }
+
     /* Responsive adjustments */
     @media (max-width: 960px) {
       .kpi-grid { grid-template-columns: repeat(2, 1fr); }
@@ -1852,6 +1930,16 @@
             <input type="date" class="input" id="memberNextDateInput">
           </div>
         </div>
+        <div class="form-row">
+          <div class="form-field">
+            <label class="form-label" for="memberStartDateInput">Start Date (optional)</label>
+            <input type="date" class="input" id="memberStartDateInput">
+          </div>
+          <div class="form-field">
+            <label class="form-label" for="memberEndDateInput">End Date / Co-op Wrap-Up (optional)</label>
+            <input type="date" class="input" id="memberEndDateInput">
+          </div>
+        </div>
         <div class="form-field" style="margin-bottom:0">
           <label class="form-label" for="memberNotesInput">Context / Goals (optional)</label>
           <textarea class="textarea" id="memberNotesInput" rows="3" placeholder="Current focus areas, growth goals, or key projects..."></textarea>
@@ -2032,6 +2120,46 @@
     <div class="dialog-body" id="storageDialogBody"></div>
     <div class="dialog-footer">
       <button type="button" class="btn" data-close-dialog="storageDialog">Close</button>
+    </div>
+  </dialog>
+
+  <!-- Performance Review / Co-op Evaluation Brief Dialog -->
+  <dialog id="reviewDialog" class="review-dialog" closedby="any" aria-labelledby="reviewDialogTitle">
+    <div class="dialog-header">
+      <h1 class="dialog-title" id="reviewDialogTitle">Performance Review Brief</h1>
+      <button type="button" class="btn btn-ghost btn-icon sm" data-close-dialog="reviewDialog" aria-label="Close">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="dialog-body">
+      <input type="hidden" id="reviewMemberId">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px;">
+        <div class="filter-pills">
+          <button type="button" class="cat-pill-btn active" data-cat="all" data-review-preset="90d">Last 90 Days</button>
+          <button type="button" class="cat-pill-btn" data-cat="all" data-review-preset="180d">Last 6 Months</button>
+          <button type="button" class="cat-pill-btn" data-cat="all" data-review-preset="year">This Year</button>
+          <button type="button" class="cat-pill-btn" data-cat="all" data-review-preset="all">Full History</button>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <input type="date" class="input filter-date" id="reviewFromDate" title="From date">
+          <span style="color:var(--text-muted);font-size:12px;">to</span>
+          <input type="date" class="input filter-date" id="reviewToDate" title="To date">
+        </div>
+      </div>
+
+      <label class="checkbox-label" style="font-size:12.5px;color:var(--text-secondary);margin-bottom:10px;">
+        <input type="checkbox" id="reviewIncludePrivate">
+        <span>Include Supervisor-Only (Private) notes in this brief</span>
+      </label>
+
+      <textarea class="textarea review-preview" id="reviewPreviewText" readonly></textarea>
+    </div>
+    <div class="dialog-footer" style="justify-content:space-between;">
+      <button type="button" class="btn" data-close-dialog="reviewDialog">Close</button>
+      <div style="display:flex;gap:8px;">
+        <button type="button" class="btn" id="reviewCopyBtn">Copy Markdown</button>
+        <button type="button" class="btn btn-primary" id="reviewDownloadBtn">Download .md</button>
+      </div>
     </div>
   </dialog>
 
@@ -2238,6 +2366,7 @@
         // Collapsible section state (all collapsible sections load collapsed by default)
         expandedMeetingIds: new Set(),
         expandedTopicsMembers: new Set(),
+        expandedGoalsMembers: new Set(),
         adminTopicBankExpanded: false,
         adminArchivedExpanded: false,
 
@@ -2381,8 +2510,22 @@
             cadenceDays: Number(m.cadenceDays) || 14,
             nextMeetingDate: m.nextMeetingDate || '',
             notes: String(m.notes || ''),
+            startDate: String(m.startDate || ''),
+            endDate: String(m.endDate || ''),
             archived: Boolean(m.archived),
             archivedAt: String(m.archivedAt || ''),
+            goals: Array.isArray(m.goals) ? m.goals.map(g => ({
+              id: g.id || uid('g'),
+              title: String(g.title || ''),
+              status: ['on_track', 'at_risk', 'done'].includes(g.status) ? g.status : 'on_track',
+              targetDate: String(g.targetDate || ''),
+              createdAt: g.createdAt || new Date().toISOString()
+            })) : [],
+            scratchpad: Array.isArray(m.scratchpad) ? m.scratchpad.map(s => ({
+              id: s.id || uid('sp'),
+              text: String(s.text || ''),
+              createdAt: s.createdAt || new Date().toISOString()
+            })) : [],
             usedTopicIds: Array.isArray(m.usedTopicIds) ? m.usedTopicIds : [],
             queuedTopics: Array.isArray(m.queuedTopics) ? m.queuedTopics : [],
             createdAt: m.createdAt || new Date().toISOString()
@@ -2395,6 +2538,7 @@
             date: e.date || todayISO(),
             category: CAT_MAP[e.category] ? e.category : 'chat',
             text: String(e.text || ''),
+            private: Boolean(e.private),
             followUp: Boolean(e.followUp),
             followUpResolved: Boolean(e.followUpResolved),
             followUpDueDate: e.followUpDueDate || '',
@@ -2738,6 +2882,97 @@
       function isMemberActive(memberId) {
         const m = getMemberById(memberId);
         return Boolean(m && !m.archived);
+      }
+
+      const GOAL_STATUS_LABELS = {
+        on_track: 'On Track',
+        at_risk: 'Needs Attention',
+        done: 'Done'
+      };
+
+      function extractTags(text) {
+        const matches = String(text || '').match(/(?:^|\s)(#[a-zA-Z0-9_-]{2,30})/g);
+        if (!matches) return [];
+        const seen = new Set();
+        const out = [];
+        matches.forEach(raw => {
+          const tag = raw.trim().toLowerCase();
+          if (!seen.has(tag)) { seen.add(tag); out.push(tag); }
+        });
+        return out;
+      }
+
+      function getPopularTags(entries, limit = 10) {
+        const counts = new Map();
+        (entries || []).forEach(e => {
+          extractTags(e.text).forEach(tag => counts.set(tag, (counts.get(tag) || 0) + 1));
+        });
+        return Array.from(counts.entries())
+          .map(([tag, count]) => ({ tag, count }))
+          .sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag))
+          .slice(0, limit);
+      }
+
+      function formatTenure(startDate) {
+        if (!startDate) return '';
+        const start = new Date(`${startDate}T12:00:00`);
+        const now = new Date(`${todayISO()}T12:00:00`);
+        if (Number.isNaN(start.getTime()) || start > now) return '';
+        let months = (now.getFullYear() - start.getFullYear()) * 12 + (now.getMonth() - start.getMonth());
+        if (now.getDate() < start.getDate()) months -= 1;
+        if (months < 1) return '< 1m tenure';
+        const yrs = Math.floor(months / 12);
+        const rem = months % 12;
+        if (yrs === 0) return `${rem}m tenure`;
+        return rem === 0 ? `${yrs}y tenure` : `${yrs}y ${rem}m tenure`;
+      }
+
+      function getUpcomingMilestones(daysAhead = 30) {
+        const today = todayISO();
+        const todayYear = Number(today.slice(0, 4));
+        const out = [];
+
+        getActiveMembers().forEach(m => {
+          if (m.endDate) {
+            const diff = daysBetween(today, m.endDate);
+            if (diff !== null && diff >= -7 && diff <= daysAhead) {
+              out.push({
+                member: m,
+                type: 'end_date',
+                date: m.endDate,
+                daysUntil: diff,
+                label: diff < 0
+                  ? `Term ended ${Math.abs(diff)}d ago (${formatDateShort(m.endDate)})`
+                  : diff === 0
+                    ? `Term ends today`
+                    : `Term / Co-op ends in ${diff}d (${formatDateShort(m.endDate)})`
+              });
+            }
+          }
+          if (m.startDate) {
+            const startYear = Number(m.startDate.slice(0, 4));
+            const md = m.startDate.slice(5); // MM-DD
+            [todayYear, todayYear + 1].forEach(yr => {
+              if (yr <= startYear) return;
+              const annivDate = `${yr}-${md}`;
+              const diff = daysBetween(today, annivDate);
+              if (diff !== null && diff >= 0 && diff <= daysAhead) {
+                const years = yr - startYear;
+                out.push({
+                  member: m,
+                  type: 'anniversary',
+                  date: annivDate,
+                  daysUntil: diff,
+                  label: diff === 0
+                    ? `${years}-year work anniversary today!`
+                    : `${years}-year anniversary in ${diff}d (${formatDateShort(annivDate)})`
+                });
+              }
+            });
+          }
+        });
+
+        return out.sort((a, b) => a.daysUntil - b.daysUntil);
       }
 
       function getMemberMeetings(memberId) {
@@ -3393,6 +3628,32 @@
                     }).join('')}
                   </div>
                 </section>
+                ${(() => {
+                  const milestones = getUpcomingMilestones(30);
+                  if (!milestones.length) return '';
+                  return `
+                    <section class="card" style="border-color:var(--accent-border);">
+                      <div class="card-header">
+                        <h2 class="card-title">
+                          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--accent)"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                          Upcoming Milestones &amp; Term Endings
+                        </h2>
+                        <span class="nav-badge">${milestones.length}</span>
+                      </div>
+                      <div class="carryover-list">
+                        ${milestones.map(ms => `
+                          <div class="carryover-item" style="align-items:center;">
+                            <div>
+                              <button type="button" class="btn btn-ghost btn-sm" style="padding:0;font-weight:600;color:var(--text-primary);" data-select-member="${escapeHtml(ms.member.id)}">${escapeHtml(ms.member.name)}</button>
+                              <div style="font-size:12px;color:${ms.type === 'end_date' ? 'var(--cat-issues)' : 'var(--cat-wins)'};">${escapeHtml(ms.label)}</div>
+                            </div>
+                            <button type="button" class="btn btn-sm" data-open-review="${escapeHtml(ms.member.id)}">Review Brief</button>
+                          </div>
+                        `).join('')}
+                      </div>
+                    </section>
+                  `;
+                })()}
               </div>
             </div>
 
@@ -3402,15 +3663,22 @@
                 <h2 class="card-title">All Team Notes</h2>
                 <button type="button" class="btn btn-sm" id="exportGlobalMdBtn" ${filteredGlobal.length === 0 ? 'disabled' : ''}>Export Filtered .md</button>
               </div>
-              <div style="padding:12px 16px;border-bottom:1px solid var(--border-subtle);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
-                <div class="filter-pills">
-                  ${renderCategoryFilterPills(state.globalFilter.category, 'global-cat')}
+              <div style="padding:12px 16px;border-bottom:1px solid var(--border-subtle);display:flex;flex-direction:column;gap:8px;">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+                  <div class="filter-pills">
+                    ${renderCategoryFilterPills(state.globalFilter.category, 'global-cat')}
+                  </div>
+                  <div class="filter-controls">
+                    <input type="search" class="input filter-input" id="globalFilterQuery" placeholder="Filter keyword or #tag..." value="${escapeHtml(state.globalFilter.query)}">
+                    <input type="date" class="input filter-date" id="globalFilterFrom" title="From date" value="${escapeHtml(state.globalFilter.from)}">
+                    <input type="date" class="input filter-date" id="globalFilterTo" title="To date" value="${escapeHtml(state.globalFilter.to)}">
+                  </div>
                 </div>
-                <div class="filter-controls">
-                  <input type="search" class="input filter-input" id="globalFilterQuery" placeholder="Filter keyword..." value="${escapeHtml(state.globalFilter.query)}">
-                  <input type="date" class="input filter-date" id="globalFilterFrom" title="From date" value="${escapeHtml(state.globalFilter.from)}">
-                  <input type="date" class="input filter-date" id="globalFilterTo" title="To date" value="${escapeHtml(state.globalFilter.to)}">
-                </div>
+                ${(() => {
+                  const tags = getPopularTags(state.data.entries, 10);
+                  if (!tags.length) return '';
+                  return `<div class="tag-list"><span style="font-size:11.5px;color:var(--text-muted);">Tags:</span>${tags.map(t => `<button type="button" class="tag-chip" data-filter-tag="${escapeHtml(t.tag)}" data-tag-scope="global">${escapeHtml(t.tag)} (${t.count})</button>`).join('')}</div>`;
+                })()}
               </div>
               <div class="note-list">
                 ${filteredGlobal.length === 0 ? `
@@ -4246,6 +4514,8 @@
                   <p class="page-subtitle">
                     ${escapeHtml(member.role || 'Team Member')}
                     · Cadence: every ${member.cadenceDays || 14}d
+                    ${member.startDate ? ` · ${escapeHtml(formatTenure(member.startDate))}` : ''}
+                    ${member.endDate ? ` · <span style="${daysBetween(todayISO(), member.endDate) <= 30 ? 'color:var(--cat-issues);font-weight:600;' : ''}">Term ends ${escapeHtml(formatDateShort(member.endDate))}</span>` : ''}
                     ${member.nextMeetingDate ? ` · Next 1:1: <strong>${escapeHtml(formatDateShort(member.nextMeetingDate))}</strong>` : ''}
                   </p>
                   ${member.notes ? `<div style="font-size:12.5px;color:var(--text-muted);margin-top:4px;">${escapeHtml(member.notes)}</div>` : ''}
@@ -4264,6 +4534,9 @@
                 ` : `
                   <button type="button" class="btn btn-primary" data-restore-member="${escapeHtml(member.id)}">Restore to Active Team</button>
                 `}
+                <button type="button" class="btn" data-open-review="${escapeHtml(member.id)}" title="Generate a Performance Review or Co-op Evaluation Brief">
+                  Review Brief
+                </button>
                 <button type="button" class="btn" data-export-member-md="${escapeHtml(member.id)}" title="Export full history to Markdown">
                   Export .md
                 </button>
@@ -4292,6 +4565,98 @@
               </div>
               ${renderVibePicker(todayVibe?.score || null, 'data-quick-vibe-member', member.id, false)}
             </section>
+
+            <!-- Mid-Week Scratchpad ("Bring Up Next 1:1") -->
+            ${(() => {
+              const sp = member.scratchpad || [];
+              return `
+                <section class="card" style="margin-bottom:16px;overflow:hidden;" aria-label="Bring Up Next 1:1 Scratchpad">
+                  <form class="scratchpad-bar" data-scratchpad-form="${escapeHtml(member.id)}">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--accent);flex-shrink:0"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                    <input class="input" name="scratchText" placeholder="Bring up next 1:1 with ${escapeHtml(member.name.split(' ')[0])}... (e.g., kudos, question, project check-in)" style="padding:6px 10px;font-size:13px;">
+                    <button type="submit" class="btn btn-sm">+ Pin</button>
+                  </form>
+                  ${sp.length > 0 ? `
+                    <div class="carryover-list" style="border-top:1px solid var(--border-subtle);">
+                      ${sp.map(item => `
+                        <div class="carryover-item" style="padding:9px 14px;align-items:center;">
+                          <div style="flex:1;min-width:0;font-size:13px;color:var(--text-primary);">${escapeHtml(item.text)}</div>
+                          <div class="carryover-actions">
+                            <button type="button" class="btn btn-sm" data-move-scratchpad="${escapeHtml(item.id)}">Move to Today's 1:1</button>
+                            <button type="button" class="btn btn-ghost btn-icon sm" data-remove-scratchpad="${escapeHtml(item.id)}" title="Remove">
+                              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                            </button>
+                          </div>
+                        </div>
+                      `).join('')}
+                    </div>
+                  ` : ''}
+                </section>
+              `;
+            })()}
+
+            <!-- Collapsible Goals & Career Growth Card (collapsed by default) -->
+            ${(() => {
+              const goals = member.goals || [];
+              const goalsExpanded = state.expandedGoalsMembers.has(member.id);
+              const onTrack = goals.filter(g => g.status === 'on_track').length;
+              const atRisk = goals.filter(g => g.status === 'at_risk').length;
+              const done = goals.filter(g => g.status === 'done').length;
+              return `
+                <section class="card" style="margin-bottom:16px;">
+                  <div class="card-header" style="${!goalsExpanded ? 'border-bottom:none;' : ''}">
+                    <button type="button" class="collapsible-trigger" id="toggleMemberGoalsBtn" aria-expanded="${goalsExpanded}">
+                      <svg class="chevron-icon ${goalsExpanded ? 'rotated' : ''}" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg>
+                      <h2 class="card-title">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--cat-wins)"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+                        Goals &amp; Career Growth
+                        <span class="nav-badge">${goals.length}</span>
+                      </h2>
+                    </button>
+                    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                      ${onTrack ? `<span class="goal-status-pill goal-on_track">${onTrack} On Track</span>` : ''}
+                      ${atRisk ? `<span class="goal-status-pill goal-at_risk">${atRisk} Needs Attention</span>` : ''}
+                      ${done ? `<span class="goal-status-pill goal-done">${done} Done</span>` : ''}
+                      <button type="button" class="btn btn-ghost btn-sm" id="toggleMemberGoalsBtnAlt">${goalsExpanded ? 'Collapse' : 'Expand'}</button>
+                    </div>
+                  </div>
+                  ${goalsExpanded ? `
+                    <div class="card-body">
+                      <form data-goal-form="${escapeHtml(member.id)}" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:${goals.length ? '14px' : '0'};">
+                        <input class="input" name="goalTitle" required placeholder="Add a growth goal, skill target, or stretch milestone..." style="flex:1;min-width:220px;padding:6px 10px;font-size:13px;">
+                        <input type="date" class="input" name="goalTargetDate" title="Target date (optional)" style="width:140px;padding:5px 8px;font-size:12px;">
+                        <select class="select" name="goalStatus" style="width:auto;padding:5px 8px;font-size:12px;">
+                          <option value="on_track">On Track</option>
+                          <option value="at_risk">Needs Attention</option>
+                          <option value="done">Done</option>
+                        </select>
+                        <button type="submit" class="btn btn-primary btn-sm">+ Add Goal</button>
+                      </form>
+                      ${goals.length > 0 ? `
+                        <div class="carryover-list" style="border:1px solid var(--border-subtle);border-radius:var(--radius-sm);">
+                          ${goals.map(g => `
+                            <div class="carryover-item" style="align-items:center;padding:9px 12px;">
+                              <div style="flex:1;min-width:0;">
+                                <div style="font-size:13px;font-weight:500;color:var(--text-primary);${g.status === 'done' ? 'text-decoration:line-through;opacity:0.75;' : ''}">${escapeHtml(g.title)}</div>
+                                ${g.targetDate ? `<div style="font-size:11.5px;color:var(--text-muted);font-family:var(--font-mono);">Target: ${escapeHtml(g.targetDate)}</div>` : ''}
+                              </div>
+                              <div class="carryover-actions">
+                                <select class="select" data-goal-status-select="${escapeHtml(g.id)}" style="width:auto;padding:3px 7px;font-size:11.5px;">
+                                  <option value="on_track" ${g.status === 'on_track' ? 'selected' : ''}>On Track</option>
+                                  <option value="at_risk" ${g.status === 'at_risk' ? 'selected' : ''}>Needs Attention</option>
+                                  <option value="done" ${g.status === 'done' ? 'selected' : ''}>Done</option>
+                                </select>
+                                <button type="button" class="btn btn-ghost btn-sm" style="color:var(--cat-blockers)" data-delete-goal="${escapeHtml(g.id)}">Delete</button>
+                              </div>
+                            </div>
+                          `).join('')}
+                        </div>
+                      ` : ''}
+                    </div>
+                  ` : ''}
+                </section>
+              `;
+            })()}
 
             <!-- Pinned Pending Follow-Ups & Carryover Panel -->
             ${openFUs.length > 0 ? `
@@ -4383,19 +4748,26 @@
             })()}
 
             <!-- Filter Bar -->
-            <div class="filter-bar">
-              <div class="filter-pills">
-                ${renderCategoryFilterPills(f.category, 'member-cat')}
+            <div class="filter-bar" style="flex-direction:column;align-items:stretch;gap:8px;">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+                <div class="filter-pills">
+                  ${renderCategoryFilterPills(f.category, 'member-cat')}
+                </div>
+                <div class="filter-controls">
+                  <input type="search" class="input filter-input" id="memberFilterQuery" placeholder="Search notes or #tag..." value="${escapeHtml(f.query)}">
+                  <input type="date" class="input filter-date" id="memberFilterFrom" title="From date" value="${escapeHtml(f.from)}">
+                  <input type="date" class="input filter-date" id="memberFilterTo" title="To date" value="${escapeHtml(f.to)}">
+                  ${hasActiveFilter ? `
+                    <button type="button" class="btn btn-sm" id="exportMemberFilteredMdBtn">Export Filtered .md (${filteredEntries.length})</button>
+                    <button type="button" class="btn btn-ghost btn-sm" id="clearMemberFilterBtn">Clear</button>
+                  ` : ''}
+                </div>
               </div>
-              <div class="filter-controls">
-                <input type="search" class="input filter-input" id="memberFilterQuery" placeholder="Search notes..." value="${escapeHtml(f.query)}">
-                <input type="date" class="input filter-date" id="memberFilterFrom" title="From date" value="${escapeHtml(f.from)}">
-                <input type="date" class="input filter-date" id="memberFilterTo" title="To date" value="${escapeHtml(f.to)}">
-                ${hasActiveFilter ? `
-                  <button type="button" class="btn btn-sm" id="exportMemberFilteredMdBtn">Export Filtered .md (${filteredEntries.length})</button>
-                  <button type="button" class="btn btn-ghost btn-sm" id="clearMemberFilterBtn">Clear</button>
-                ` : ''}
-              </div>
+              ${(() => {
+                const mTags = getPopularTags(allMemberEntries, 10);
+                if (!mTags.length) return '';
+                return `<div class="tag-list"><span style="font-size:11.5px;color:var(--text-muted);">Tags:</span>${mTags.map(t => `<button type="button" class="tag-chip" data-filter-tag="${escapeHtml(t.tag)}" data-tag-scope="member">${escapeHtml(t.tag)} (${t.count})</button>`).join('')}</div>`;
+              })()}
             </div>
 
             ${meetings.length > 0 ? `
@@ -4513,12 +4885,12 @@
                 </button>
               `).join('')}
             </div>
-            <textarea class="textarea" name="noteText" rows="3" placeholder="Capture a note, win, blocker, issue, or takeaway... (Ctrl+Enter to add)"></textarea>
+            <textarea class="textarea" name="noteText" rows="3" placeholder="Capture a note, win, blocker, issue, or takeaway... Use #tags to organize (Ctrl+Enter to add)"></textarea>
             <div class="composer-footer">
               <div class="composer-followup-opts">
                 <label class="checkbox-label">
                   <input type="checkbox" name="followUp" class="composer-fu-toggle">
-                  <span>Mark as Follow-Up</span>
+                  <span>Follow-Up</span>
                 </label>
                 <span class="composer-fu-extra" style="display:none;align-items:center;gap:8px;flex-wrap:wrap;">
                   <select class="select" name="followUpOwner" style="width:auto;padding:4px 8px;font-size:12px;">
@@ -4527,6 +4899,10 @@
                   </select>
                   <input type="date" class="input" name="followUpDueDate" style="width:136px;padding:4px 8px;font-size:12px;" value="${addDaysISO(todayISO(), defaultFuDays)}">
                 </span>
+                <label class="checkbox-label" title="Excluded from Outlook invites and shared Review Briefs">
+                  <input type="checkbox" name="isPrivate">
+                  <span>Supervisor Only</span>
+                </label>
               </div>
               <div style="display:flex;align-items:center;gap:8px;">
                 <kbd>Ctrl+Enter</kbd>
@@ -4541,6 +4917,8 @@
         const cat = CAT_MAP[entry.category] || CATEGORIES[0];
         const overdue = isOverdue(entry);
         const member = opts.showMember ? getMemberById(entry.memberId) : null;
+        const entryTags = extractTags(entry.text);
+        const tagScope = opts.showMember ? 'global' : 'member';
 
         if (state.editingNoteId === entry.id) {
           return `
@@ -4565,6 +4943,10 @@
                     <option value="member" ${entry.followUpOwner === 'member' ? 'selected' : ''}>Owner: Team Member</option>
                   </select>
                   <input type="date" class="input" name="editDueDate" style="width:136px;padding:4px 8px;font-size:12px;" value="${escapeHtml(entry.followUpDueDate || '')}">
+                  <label class="checkbox-label">
+                    <input type="checkbox" name="editPrivate" ${entry.private ? 'checked' : ''}>
+                    <span>Supervisor Only</span>
+                  </label>
                 </div>
                 <div style="display:flex;gap:6px;">
                   <button type="button" class="btn btn-sm" data-cancel-edit-note>Cancel</button>
@@ -4580,6 +4962,12 @@
             <div class="note-top">
               <div class="note-meta-left">
                 <span class="cat-badge cat-${cat.id}">${cat.icon} ${cat.label}</span>
+                ${entry.private ? `
+                  <span class="private-badge" title="Supervisor-Only note (excluded from Outlook invites and shared briefs)">
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                    Private
+                  </span>
+                ` : ''}
                 ${member ? `<button type="button" class="btn btn-ghost btn-sm" style="padding:1px 6px;font-weight:600;color:var(--text-primary)" data-select-member="${escapeHtml(member.id)}">${escapeHtml(member.name)}</button>` : ''}
                 ${opts.showDate ? `<span style="font-size:11.5px;color:var(--text-muted);font-family:var(--font-mono)">${escapeHtml(entry.date)}</span>` : ''}
                 ${entry.followUp ? `
@@ -4594,6 +4982,9 @@
                 <select class="select" data-quick-cat-entry="${escapeHtml(entry.id)}" aria-label="Switch category" style="width:auto;padding:2px 6px;font-size:11.5px;">
                   ${CATEGORIES.map(c => `<option value="${c.id}" ${entry.category === c.id ? 'selected' : ''}>${c.label}</option>`).join('')}
                 </select>
+                <button type="button" class="btn btn-ghost btn-sm" data-toggle-private-entry="${escapeHtml(entry.id)}" title="Toggle Supervisor-Only (Private)">
+                  ${entry.private ? 'Unlock' : 'Private'}
+                </button>
                 <button type="button" class="btn btn-ghost btn-sm" data-toggle-followup-entry="${escapeHtml(entry.id)}" title="Toggle Follow-Up flag">
                   ${entry.followUp ? 'Unflag' : 'Follow-Up'}
                 </button>
@@ -4602,6 +4993,11 @@
               </div>
             </div>
             <div class="note-body">${escapeHtml(entry.text)}</div>
+            ${entryTags.length > 0 ? `
+              <div class="tag-list">
+                ${entryTags.map(tag => `<button type="button" class="tag-chip" data-filter-tag="${escapeHtml(tag)}" data-tag-scope="${tagScope}">${escapeHtml(tag)}</button>`).join('')}
+              </div>
+            ` : ''}
           </div>
         `;
       }
@@ -4705,6 +5101,8 @@
         document.getElementById('memberEmailInput').value = m ? (m.email || '') : '';
         document.getElementById('memberCadenceInput').value = String(m ? (m.cadenceDays || defaultCadence) : defaultCadence);
         document.getElementById('memberNextDateInput').value = m ? (m.nextMeetingDate || '') : '';
+        document.getElementById('memberStartDateInput').value = m ? (m.startDate || '') : '';
+        document.getElementById('memberEndDateInput').value = m ? (m.endDate || '') : '';
         document.getElementById('memberNotesInput').value = m ? (m.notes || '') : '';
         dialog.showModal();
       }
@@ -4758,9 +5156,15 @@
 
       function buildMemberAgendaText(member) {
         if (!member) return '';
-        const openFUs = getMemberOpenFollowUps(member.id);
+        const openFUs = getMemberOpenFollowUps(member.id).filter(e => !e.private);
+        const scratch = member.scratchpad || [];
         const queued = member.queuedTopics || [];
         const lines = [];
+        if (scratch.length) {
+          lines.push('To Discuss:');
+          scratch.forEach(s => lines.push(`- ${s.text}`));
+          lines.push('');
+        }
         if (openFUs.length) {
           lines.push('Pending Follow-Ups:');
           openFUs.forEach(e => {
@@ -4917,6 +5321,89 @@
         select.value = targetId;
         populateSchedulerForMember(targetId);
         document.getElementById('schedulerDialog').showModal();
+      }
+
+      /* ---- Performance Review / Co-op Evaluation Brief ---- */
+      function buildReviewBriefMarkdown(memberId, fromDate, toDate, includePrivate = false) {
+        const m = getMemberById(memberId);
+        if (!m) return '';
+
+        const inRange = (iso) => {
+          if (!iso) return false;
+          if (fromDate && iso < fromDate) return false;
+          if (toDate && iso > toDate) return false;
+          return true;
+        };
+
+        const mtgs = getMemberMeetings(m.id).filter(x => inRange(x.date));
+        const entries = state.data.entries
+          .filter(e => e.memberId === m.id && inRange(e.date) && (includePrivate || !e.private))
+          .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+        const vibes = getMemberVibes(m.id).filter(v => inRange(v.date));
+
+        const wins = entries.filter(e => e.category === 'wins');
+        const takeaways = entries.filter(e => e.category === 'takeaways');
+        const blockersIssues = entries.filter(e => e.category === 'blockers' || e.category === 'issues');
+        const goals = m.goals || [];
+        const avgVibe = vibes.length ? (vibes.reduce((s, v) => s + v.score, 0) / vibes.length) : null;
+        const vibeSummary = avgVibe !== null
+          ? `${avgVibe.toFixed(1)} / 5.0 (${getVibeMetaForScore(avgVibe).label}) across ${vibes.length} check-in(s)`
+          : 'No vibes recorded in period';
+
+        const periodLabel = fromDate || toDate
+          ? `${fromDate || 'Beginning'} to ${toDate || todayISO()}`
+          : 'Full History';
+
+        const lines = [
+          `# Performance Review Brief — ${m.name}`,
+          m.role ? `**Role:** ${m.role}` : '',
+          m.startDate ? `**Start Date:** ${m.startDate} (${formatTenure(m.startDate)})` : '',
+          m.endDate ? `**Term / Co-op End Date:** ${m.endDate}` : '',
+          `**Review Period:** ${periodLabel} · Generated ${todayISO()}`,
+          '',
+          '## Summary',
+          `- **1:1 Sessions Held:** ${mtgs.length}`,
+          `- **Notes Captured:** ${entries.length} (${wins.length} Wins, ${takeaways.length} Takeaways, ${blockersIssues.length} Blockers/Issues)`,
+          `- **Average Sentiment / Vibe:** ${vibeSummary}`,
+          goals.length ? `- **Goals Progress:** ${goals.filter(g => g.status === 'done').length} Done, ${goals.filter(g => g.status === 'on_track').length} On Track, ${goals.filter(g => g.status === 'at_risk').length} Needs Attention` : '',
+          '',
+          '## Wins & Key Accomplishments',
+          ...(wins.length ? wins.map(e => `- **${e.date}**${e.private ? ' _[Private]_' : ''} ${e.text}`) : ['- No wins logged in this period.']),
+          '',
+          '## Goals & Career Growth',
+          ...(goals.length ? goals.map(g => `- **[${GOAL_STATUS_LABELS[g.status] || g.status}]** ${g.title}${g.targetDate ? ` _(target: ${g.targetDate})_` : ''}`) : ['- No goals tracked yet.']),
+          '',
+          '## Key Takeaways & Commitments',
+          ...(takeaways.length ? takeaways.map(e => `- **${e.date}**${e.private ? ' _[Private]_' : ''} ${e.text}`) : ['- No takeaways logged in this period.']),
+          '',
+          '## Challenges, Blockers & Issues Navigated',
+          ...(blockersIssues.length ? blockersIssues.map(e => `- **${e.date}** [${CAT_MAP[e.category]?.label}]${e.private ? ' _[Private]_' : ''} ${e.text}`) : ['- None logged in this period.'])
+        ].filter((line, idx, arr) => !(line === '' && arr[idx - 1] === ''));
+
+        return lines.join('\n');
+      }
+
+      function refreshReviewPreview() {
+        const memberId = document.getElementById('reviewMemberId').value;
+        const fromDate = document.getElementById('reviewFromDate').value;
+        const toDate = document.getElementById('reviewToDate').value;
+        const includePrivate = document.getElementById('reviewIncludePrivate').checked;
+        document.getElementById('reviewPreviewText').value = buildReviewBriefMarkdown(memberId, fromDate, toDate, includePrivate);
+      }
+
+      function openReviewDialog(memberId) {
+        const m = getMemberById(memberId);
+        if (!m) return;
+        document.getElementById('reviewMemberId').value = m.id;
+        document.getElementById('reviewDialogTitle').textContent = `Performance Review Brief — ${m.name}`;
+        document.getElementById('reviewFromDate').value = addDaysISO(todayISO(), -90);
+        document.getElementById('reviewToDate').value = todayISO();
+        document.getElementById('reviewIncludePrivate').checked = false;
+        document.querySelectorAll('#reviewDialog [data-review-preset]').forEach(b => {
+          b.classList.toggle('active', b.dataset.reviewPreset === '90d');
+        });
+        refreshReviewPreview();
+        document.getElementById('reviewDialog').showModal();
       }
 
       function openTopicDialog(topicId = null) {
@@ -5134,6 +5621,8 @@
             email: document.getElementById('memberEmailInput').value.trim(),
             cadenceDays: Number(document.getElementById('memberCadenceInput').value) || 14,
             nextMeetingDate: document.getElementById('memberNextDateInput').value,
+            startDate: document.getElementById('memberStartDateInput').value,
+            endDate: document.getElementById('memberEndDateInput').value,
             notes: document.getElementById('memberNotesInput').value.trim()
           };
 
@@ -5147,6 +5636,8 @@
               ...payload,
               archived: false,
               archivedAt: '',
+              goals: [],
+              scratchpad: [],
               usedTopicIds: [],
               queuedTopics: [],
               createdAt: new Date().toISOString()
@@ -5160,6 +5651,45 @@
           scheduleAutoSave();
           renderAll();
         });
+
+        // Performance Review Brief modal interactions
+        document.getElementById('reviewDialog').addEventListener('click', async (e) => {
+          const presetBtn = e.target.closest('[data-review-preset]');
+          if (presetBtn) {
+            const p = presetBtn.dataset.reviewPreset;
+            document.querySelectorAll('#reviewDialog [data-review-preset]').forEach(b => b.classList.toggle('active', b === presetBtn));
+            const today = todayISO();
+            document.getElementById('reviewToDate').value = p === 'all' ? '' : today;
+            if (p === '90d') document.getElementById('reviewFromDate').value = addDaysISO(today, -90);
+            else if (p === '180d') document.getElementById('reviewFromDate').value = addDaysISO(today, -180);
+            else if (p === 'year') document.getElementById('reviewFromDate').value = `${today.slice(0, 4)}-01-01`;
+            else document.getElementById('reviewFromDate').value = '';
+            refreshReviewPreview();
+            return;
+          }
+          if (e.target.closest('#reviewCopyBtn')) {
+            const text = document.getElementById('reviewPreviewText').value;
+            try {
+              await navigator.clipboard.writeText(text);
+            } catch {
+              const ta = document.getElementById('reviewPreviewText');
+              ta.select();
+              document.execCommand('copy');
+            }
+            showToast('Copied Review Brief Markdown to clipboard');
+            return;
+          }
+          if (e.target.closest('#reviewDownloadBtn')) {
+            const m = getMemberById(document.getElementById('reviewMemberId').value);
+            const slug = (m?.name || 'member').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+            const filename = `review-brief-${slug}-${todayISO()}.md`;
+            downloadFile(filename, document.getElementById('reviewPreviewText').value, 'text/markdown;charset=utf-8');
+            showToast(`Downloaded ${filename}`);
+          }
+        });
+        document.getElementById('reviewFromDate').addEventListener('change', refreshReviewPreview);
+        document.getElementById('reviewToDate').addEventListener('change', refreshReviewPreview);
+        document.getElementById('reviewIncludePrivate').addEventListener('change', refreshReviewPreview);
 
         // Session Form Submit
         document.getElementById('sessionForm').addEventListener('submit', (e) => {
@@ -5375,6 +5905,7 @@
           state.openComposerMeetingId = null;
           state.expandedMeetingIds.clear();
           state.expandedTopicsMembers.clear();
+          state.expandedGoalsMembers.clear();
           document.getElementById('sidebar').classList.remove('open');
           renderAll();
         });
@@ -5407,9 +5938,13 @@
           state.openComposerMeetingId = null;
           state.expandedMeetingIds.clear();
           state.expandedTopicsMembers.clear();
+          state.expandedGoalsMembers.clear();
           renderAll();
           return;
         }
+
+        const openReviewId = t.closest('[data-open-review]')?.dataset.openReview;
+        if (openReviewId) return openReviewDialog(openReviewId);
 
         // Action buttons
         const action = t.closest('[data-action]')?.dataset.action;
@@ -5814,6 +6349,102 @@
           return;
         }
 
+        // Goals toggle & delete
+        if (t.closest('#toggleMemberGoalsBtn') || t.closest('#toggleMemberGoalsBtnAlt')) {
+          const mId = state.selectedMemberId;
+          if (state.expandedGoalsMembers.has(mId)) state.expandedGoalsMembers.delete(mId);
+          else state.expandedGoalsMembers.add(mId);
+          renderMemberWorkspace();
+          return;
+        }
+
+        const delGoalId = t.closest('[data-delete-goal]')?.dataset.deleteGoal;
+        if (delGoalId) {
+          const member = getMemberById(state.selectedMemberId);
+          if (!member || !member.goals) return;
+          const idx = member.goals.findIndex(g => g.id === delGoalId);
+          if (idx === -1) return;
+          const removed = member.goals.splice(idx, 1)[0];
+          scheduleAutoSave();
+          renderMemberWorkspace();
+          showToast('Deleted goal', () => {
+            member.goals.splice(idx, 0, removed);
+            scheduleAutoSave();
+            renderMemberWorkspace();
+          });
+          return;
+        }
+
+        // Mid-Week Scratchpad actions
+        const moveScratchId = t.closest('[data-move-scratchpad]')?.dataset.moveScratchpad;
+        if (moveScratchId) {
+          const member = getMemberById(state.selectedMemberId);
+          if (!member || !member.scratchpad) return;
+          const idx = member.scratchpad.findIndex(s => s.id === moveScratchId);
+          if (idx === -1) return;
+          const item = member.scratchpad.splice(idx, 1)[0];
+          const mtg = getOrCreateTodayMeeting(member.id);
+          state.expandedMeetingIds.add(mtg.id);
+          state.openComposerMeetingId = mtg.id;
+          state.data.entries.push({
+            id: uid('e'),
+            memberId: member.id,
+            meetingId: mtg.id,
+            date: mtg.date,
+            category: 'chat',
+            text: item.text,
+            private: false,
+            followUp: false,
+            followUpResolved: false,
+            followUpDueDate: '',
+            followUpOwner: 'me',
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString()
+          });
+          scheduleAutoSave();
+          renderAll();
+          showToast(`Moved item into ${mtg.date} 1:1`);
+          return;
+        }
+
+        const remScratchId = t.closest('[data-remove-scratchpad]')?.dataset.removeScratchpad;
+        if (remScratchId) {
+          const member = getMemberById(state.selectedMemberId);
+          if (!member || !member.scratchpad) return;
+          member.scratchpad = member.scratchpad.filter(s => s.id !== remScratchId);
+          scheduleAutoSave();
+          renderMemberWorkspace();
+          return;
+        }
+
+        // Supervisor-Only (Private) note toggle
+        const togglePrivId = t.closest('[data-toggle-private-entry]')?.dataset.togglePrivateEntry;
+        if (togglePrivId) {
+          const entry = state.data.entries.find(x => x.id === togglePrivId);
+          if (!entry) return;
+          entry.private = !entry.private;
+          entry.updatedAt = new Date().toISOString();
+          scheduleAutoSave();
+          renderAll();
+          showToast(entry.private ? 'Marked as Supervisor Only (Private)' : 'Removed Private flag');
+          return;
+        }
+
+        // Clickable #tag filter chips
+        const filterTagBtn = t.closest('[data-filter-tag]');
+        if (filterTagBtn) {
+          const tag = filterTagBtn.dataset.filterTag;
+          const scope = filterTagBtn.dataset.tagScope;
+          if (scope === 'global') {
+            state.globalFilter.query = state.globalFilter.query.trim().toLowerCase() === tag ? '' : tag;
+            renderOverview();
+          } else {
+            state.memberFilter.query = state.memberFilter.query.trim().toLowerCase() === tag ? '' : tag;
+            renderMemberWorkspace();
+          }
+          return;
+        }
+
         // Quick Vibe & Session Vibe clicks
         const quickVibeBtn = t.closest('[data-quick-vibe-member]');
         if (quickVibeBtn) {
@@ -5940,6 +6571,19 @@
           return;
         }
 
+        // Goal status dropdown change
+        if (t.dataset.goalStatusSelect) {
+          const member = getMemberById(state.selectedMemberId);
+          const g = member?.goals?.find(x => x.id === t.dataset.goalStatusSelect);
+          if (g) {
+            g.status = t.value;
+            scheduleAutoSave();
+            renderMemberWorkspace();
+            showToast(`Goal marked ${GOAL_STATUS_LABELS[g.status] || g.status}`);
+          }
+          return;
+        }
+
         // Date & select filters
         if (t.id === 'reportMonthPicker' && t.value) { state.reportMonth = t.value; renderReportsView(); return; }
         if (t.id === 'memberFilterFrom') { state.memberFilter.from = t.value; renderMemberWorkspace(); return; }
@@ -5980,6 +6624,40 @@
       }
 
       function handleMainSubmit(e) {
+        const scratchForm = e.target.closest('form[data-scratchpad-form]');
+        if (scratchForm) {
+          e.preventDefault();
+          const m = getMemberById(scratchForm.dataset.scratchpadForm);
+          const text = scratchForm.elements.scratchText.value.trim();
+          if (!m || !text) return;
+          if (!m.scratchpad) m.scratchpad = [];
+          m.scratchpad.push({ id: uid('sp'), text, createdAt: new Date().toISOString() });
+          scheduleAutoSave();
+          renderMemberWorkspace();
+          showToast('Pinned to next 1:1 scratchpad');
+          return;
+        }
+
+        const goalForm = e.target.closest('form[data-goal-form]');
+        if (goalForm) {
+          e.preventDefault();
+          const m = getMemberById(goalForm.dataset.goalForm);
+          const title = goalForm.elements.goalTitle.value.trim();
+          if (!m || !title) return;
+          if (!m.goals) m.goals = [];
+          m.goals.push({
+            id: uid('g'),
+            title,
+            status: goalForm.elements.goalStatus.value || 'on_track',
+            targetDate: goalForm.elements.goalTargetDate.value || '',
+            createdAt: new Date().toISOString()
+          });
+          scheduleAutoSave();
+          renderMemberWorkspace();
+          showToast('Added career goal');
+          return;
+        }
+
         const composerForm = e.target.closest('form[data-composer-form]');
         if (composerForm) {
           e.preventDefault();
@@ -5991,6 +6669,7 @@
           const followUp = composerForm.elements.followUp.checked;
           const followUpOwner = composerForm.elements.followUpOwner.value;
           const followUpDueDate = followUp ? composerForm.elements.followUpDueDate.value : '';
+          const isPrivate = Boolean(composerForm.elements.isPrivate?.checked);
 
           state.data.entries.push({
             id: uid('e'),
@@ -5999,6 +6678,7 @@
             date: mtg.date,
             category: state.composerCategory,
             text,
+            private: isPrivate,
             followUp,
             followUpResolved: false,
             followUpDueDate,
@@ -6023,6 +6703,7 @@
           if (!text) return;
           entry.text = text;
           entry.category = editForm.elements.editCategory.value || entry.category;
+          entry.private = Boolean(editForm.elements.editPrivate?.checked);
           entry.followUp = editForm.elements.editFollowUp.checked;
           entry.followUpOwner = editForm.elements.editOwner.value;
           entry.followUpDueDate = entry.followUp ? editForm.elements.editDueDate.value : '';
