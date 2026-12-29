@@ -3834,7 +3834,7 @@
         const openFUs = getAllOpenFollowUps();
         const overdueFUs = openFUs.filter(isOverdue);
         const blockers = getActiveBlockers();
-        const staleMembers = members.filter(isMemberStale);
+        const staleMembers = members.filter(m => !(m.nextMeetingDate && String(m.nextMeetingDate).trim()));
 
         const filteredGlobal = applyNoteFilters([...state.data.entries], state.globalFilter)
           .sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.createdAt || '').localeCompare(a.createdAt || ''));
@@ -3926,7 +3926,7 @@
                     ${members.length === 0 ? `
                       <div class="empty-state" style="padding:22px;">Add team members to track 1:1 cadence.</div>
                     ` : staleMembers.length === 0 ? `
-                      <div class="empty-state" style="padding:22px;">Everyone is on schedule for their 1:1s.</div>
+                      <div class="empty-state" style="padding:22px;">Everyone has a next 1:1 date scheduled.</div>
                     ` : staleMembers.map(m => {
                       const last = getMemberLastMeetingDate(m.id);
                       const days = last ? daysBetween(last, todayISO()) : null;
@@ -3934,7 +3934,7 @@
                         <div class="carryover-item" style="align-items:center;">
                           <div>
                             <div style="font-weight:600;font-size:13px;">${escapeHtml(m.name)}</div>
-                            <div style="font-size:12px;color:var(--cat-issues);">${last ? `${days} days since last 1:1 (${last})` : 'No 1:1 recorded yet'}</div>
+                            <div style="font-size:12px;color:var(--cat-issues);">${last ? `No next 1:1 date set · Last: ${last} (${days}d ago)` : 'No next 1:1 date set'}</div>
                           </div>
                           <div style="display:flex;align-items:center;gap:6px;">
                             <button type="button" class="btn btn-sm" data-schedule-member="${escapeHtml(m.id)}" title="Open Outlook invite or download .ics">Schedule 1:1</button>
