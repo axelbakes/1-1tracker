@@ -3757,7 +3757,7 @@
                   <span style="overflow:hidden;text-overflow:ellipsis;">${escapeHtml(m.name)}</span>
                   ${latestVibe ? `<span class="vibe-dot vibe-${latestVibe.score}" title="Latest vibe: ${escapeHtml(VIBE_MAP[latestVibe.score]?.label || '')} (${escapeHtml(latestVibe.date)})"></span>` : ''}
                 </div>
-                <div class="member-nav-meta ${stale ? 'stale' : ''}">${escapeHtml(m.role ? m.role + ' · ' : '')}${escapeHtml(dateLabel)}</div>
+                <div class="member-nav-meta ${stale ? 'stale' : ''}">${escapeHtml(dateLabel)}</div>
               </span>
               ${openCount > 0 ? `<span class="nav-badge ${hasOverdue ? 'danger' : 'warn'}" title="${openCount} pending follow-up(s)">${openCount}</span>` : ''}
             </button>
